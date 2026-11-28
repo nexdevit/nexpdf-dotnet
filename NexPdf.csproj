@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>NexPdf</RootNamespace>
+    <AssemblyName>NexPdf</AssemblyName>
+    <PackageId>NexPdf</PackageId>
+    <Version>0.1.0</Version>
+    <Description>NexPDF for .NET: render, edit, convert, sign and validate PDF documents with the native NexPDF engine.</Description>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="tests/**" />
+    <None Include="README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+
+  <!-- Native libraries: put them in runtimes/<rid>/native/ (osx-arm64, linux-x64, win-x64, ...) before
+       `dotnet pack`; NuGet copies the right one next to the application. -->
+  <ItemGroup>
+    <None Include="runtimes/**/native/*" Pack="true" PackagePath="runtimes/" Condition="Exists('runtimes')" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <RollForward>Major</RollForward>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../NexPdf.csproj" />
+  </ItemGroup>
+  <!-- Library for the tests: $(NEXPDF_LIB_DIR), else ../../lib, else target/release of the NexPDF source tree. -->
+  <PropertyGroup>
+    <NexPdfLibDir Condition="'$(NEXPDF_LIB_DIR)' != ''">$(NEXPDF_LIB_DIR)</NexPdfLibDir>
+    <NexPdfLibDir Condition="'$(NexPdfLibDir)' == '' And Exists('../../lib')">../../lib</NexPdfLibDir>
+    <NexPdfLibDir Condition="'$(NexPdfLibDir)' == ''">../../../../target/release</NexPdfLibDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="$(NexPdfLibDir)/libnexpdf_ffi.dylib" CopyToOutputDirectory="PreserveNewest" Condition="Exists('$(NexPdfLibDir)/libnexpdf_ffi.dylib')" />
+    <None Include="$(NexPdfLibDir)/libnexpdf_ffi.so" CopyToOutputDirectory="PreserveNewest" Condition="Exists('$(NexPdfLibDir)/libnexpdf_ffi.so')" />
+    <None Include="$(NexPdfLibDir)/nexpdf_ffi.dll" CopyToOutputDirectory="PreserveNewest" Condition="Exists('$(NexPdfLibDir)/nexpdf_ffi.dll')" />
+  </ItemGroup>
+</Project>
