@@ -3,7 +3,7 @@
 using System;
 using System.Runtime.InteropServices;
 
-namespace NexPdf;
+namespace Nexdevit.NexPdf;
 
 internal static partial class Native
 {

@@ -1,9 +1,10 @@
-# NexPDF for .NET (`NexPdf`)
+# NexPDF for .NET (`Nexdevit.NexPdf`)
 
 > This repository holds the open-source (MIT) bindings of **NexPDF**, a commercial PDF SDK.
 > The NexPDF engine it calls is proprietary and distributed separately as binaries; viewing works
-> without a key, and every other feature needs a NexPDF license key. Synced from the NexPDF source
-> tree at commit `f43c339`.
+> without a key, and every other feature needs a NexPDF license key. The engine for each release is
+> attached to this repository's [Releases](../../releases). Synced from the NexPDF source tree at
+> commit `1fafee2`.
 
 
 The NexPDF engine for .NET 8+ through P/Invoke. All 121 functions of the C ABI
@@ -27,7 +28,7 @@ Catalyst the engine is linked statically from `NexPdfCore.xcframework` (`__Inter
 ## Quick start
 
 ```csharp
-using NexPdf;
+using Nexdevit.NexPdf;
 
 NexPdfSdk.ActivateLicense(File.ReadAllText("license.xml"), "server", "com.acme.app");
 

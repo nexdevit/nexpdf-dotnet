@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 using System.Text;
-using NexPdf;
+using Nexdevit.NexPdf;
 using Xunit;
 
 // End-to-end test against the native library. The licensed part runs when NEXPDF_LICENSE holds a key or a

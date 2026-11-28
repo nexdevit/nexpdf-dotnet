@@ -3,7 +3,7 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 
-namespace NexPdf;
+namespace Nexdevit.NexPdf;
 
 /// <summary>
 /// Library-wide functions: licensing, version, and every C function that does not take a document

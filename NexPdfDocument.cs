@@ -3,7 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 
-namespace NexPdf;
+namespace Nexdevit.NexPdf;
 
 /// <summary>
 /// A PDF document. Every C function that takes a document is a method (NexPdf.Generated.cs); options are

@@ -1,7 +1,7 @@
 using System;
 using System.Runtime.InteropServices;
 
-namespace NexPdf;
+namespace Nexdevit.NexPdf;
 
 [StructLayout(LayoutKind.Sequential)]
 internal struct NexPdfBytes

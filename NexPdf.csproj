@@ -3,9 +3,9 @@
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>
-    <RootNamespace>NexPdf</RootNamespace>
-    <AssemblyName>NexPdf</AssemblyName>
-    <PackageId>NexPdf</PackageId>
+    <RootNamespace>Nexdevit.NexPdf</RootNamespace>
+    <AssemblyName>Nexdevit.NexPdf</AssemblyName>
+    <PackageId>Nexdevit.NexPdf</PackageId>
     <Version>0.1.0</Version>
     <Description>NexPDF for .NET: render, edit, convert, sign and validate PDF documents with the native NexPDF engine.</Description>
     <PackageReadmeFile>README.md</PackageReadmeFile>
