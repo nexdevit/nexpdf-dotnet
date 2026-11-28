@@ -11,6 +11,18 @@ public class EndToEnd
     private static string Fixture([System.Runtime.CompilerServices.CallerFilePath] string here = "") =>
         Path.GetFullPath(Path.Combine(Path.GetDirectoryName(here)!, "../fixtures/sample.pdf"));
 
+    private static string Sibling(string name) => Path.Combine(Path.GetDirectoryName(Fixture())!, name);
+
+    [Fact]
+    public void ZipRouting()
+    {
+        Assert.True(ZipKind.IsEbook(File.ReadAllBytes(Sibling("book.epub"))));
+        Assert.True(ZipKind.IsEbook(File.ReadAllBytes(Sibling("comic.cbz"))));
+        Assert.False(ZipKind.IsEbook(File.ReadAllBytes(Sibling("office.docx"))));
+        Assert.True(ZipKind.IsZip(File.ReadAllBytes(Sibling("office.docx"))));
+        Assert.False(ZipKind.IsEbook(File.ReadAllBytes(Fixture())));
+    }
+
     private static string Env(string name, string fallback) =>
         Environment.GetEnvironmentVariable(name) is { Length: > 0 } v ? v : fallback;
 
@@ -56,6 +68,8 @@ public class EndToEnd
             Assert.Throws<NexPdfException>(() => NexPdfDocument.OpenBytes(locked));
             using (var again = NexPdfDocument.OpenBytes(locked, "user")) Assert.Equal(3, again.PageCount);
             using (var html = NexPdfDocument.FromHtml("<h1>Olá</h1>")) Assert.Equal(1, html.PageCount);
+            using (var book = NexPdfDocument.Open(Sibling("book.epub"))) Assert.True(book.PageCount >= 1);
+            using (var comic = NexPdfDocument.Open(Sibling("comic.cbz"))) Assert.Equal(2, comic.PageCount);
         }
         Assert.Throws<ObjectDisposedException>(() => doc.PageCount);
     }

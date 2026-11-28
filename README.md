@@ -4,7 +4,7 @@
 > The NexPDF engine it calls is proprietary and distributed separately as binaries; viewing works
 > without a key, and every other feature needs a NexPDF license key. The engine for each release is
 > attached to this repository's [Releases](../../releases). Synced from the NexPDF source tree at
-> commit `6b89202`.
+> commit `9ac53e8`.
 
 
 The NexPDF engine for .NET 8+ through P/Invoke. All 121 functions of the C ABI

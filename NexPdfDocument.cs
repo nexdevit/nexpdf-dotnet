@@ -3,6 +3,8 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("NexPdf.Tests")]
+
 namespace Nexdevit.NexPdf;
 
 /// <summary>
@@ -33,12 +35,14 @@ public sealed partial class NexPdfDocument : IDisposable
         if (_handle == IntPtr.Zero) throw new ObjectDisposedException(nameof(NexPdfDocument));
     }
 
-    /// <summary>Opens a PDF (or a JPEG/PNG/TIFF picture) from bytes; Word, Excel and PowerPoint files are
-    /// converted. <paramref name="password"/> opens encrypted files.</summary>
+    /// <summary>Opens a PDF (or a JPEG/PNG/TIFF picture) from bytes; Word, Excel and PowerPoint files,
+    /// EPUB / FictionBook / XPS books and CBZ comics are converted. <paramref name="password"/> opens
+    /// encrypted files.</summary>
     public static NexPdfDocument OpenBytes(byte[] data, string? password = null)
     {
         if (password != null) return OpenBytesWithPassword(data, password);
-        if (data.Length >= 4 && data[0] == (byte)'P' && data[1] == (byte)'K' && data[2] == 3 && data[3] == 4) return OpenOffice(data);
+        if (ZipKind.IsEbook(data)) return OpenEbook(data);
+        if (ZipKind.IsZip(data)) return OpenOffice(data);
         Native.nexpdf_clear_error();
         return Adopt(Native.nexpdf_open_bytes(data, (nuint)data.Length));
     }
@@ -170,4 +174,53 @@ public sealed record NexPdfPageView(double Width, double Height, int Rotation, d
         var (bx, by) = ToPdf(x2, y2, scale);
         return (Math.Min(ax, bx), Math.Min(ay, by), Math.Max(ax, bx), Math.Max(ay, by));
     }
+}
+
+/// <summary>Tells e-book / comic ZIPs (for nexpdf_open_ebook) from Office files, by entry names only.</summary>
+internal static class ZipKind
+{
+    internal static bool IsZip(byte[] d) => d.Length >= 4 && d[0] == (byte)'P' && d[1] == (byte)'K' && d[2] == 3 && d[3] == 4;
+
+    /// <summary>EPUB, zipped FictionBook, XPS/OpenXPS, or a CBZ holding only pictures.</summary>
+    internal static bool IsEbook(byte[] d)
+    {
+        if (!IsZip(d) || d.Length < 30) return false;
+        int n = U16(d, 26), x = U16(d, 28);
+        if (30 + n + x + 20 <= d.Length && System.Text.Encoding.UTF8.GetString(d, 30, n) == "mimetype"
+            && System.Text.Encoding.ASCII.GetString(d, 30 + n + x, 20) == "application/epub+zip") return true;
+        int pictures = 0, others = 0;
+        foreach (var name in Names(d))
+        {
+            var k = name.ToLowerInvariant();
+            if (k == "meta-inf/container.xml" || k.EndsWith(".fb2") || k.EndsWith(".fdseq") || k.EndsWith(".fpage") || k.Contains(".fpage/")) return true;
+            if (k.EndsWith("/") || k.StartsWith("__macosx/") || k == "comicinfo.xml" || k.EndsWith(".ds_store") || k.EndsWith("thumbs.db")) continue;
+            if (k.EndsWith(".jpg") || k.EndsWith(".jpeg") || k.EndsWith(".png") || k.EndsWith(".tif") || k.EndsWith(".tiff")) pictures++;
+            else others++;
+        }
+        return pictures > 0 && others == 0;
+    }
+
+    /// <summary>Entry names from the central directory; empty when it cannot be found.</summary>
+    internal static System.Collections.Generic.List<string> Names(byte[] d)
+    {
+        var names = new System.Collections.Generic.List<string>();
+        int eocd = -1;
+        for (int i = d.Length - 22; i >= 0 && i >= d.Length - 22 - 0xFFFF; i--)
+            if (d[i] == (byte)'P' && d[i + 1] == (byte)'K' && d[i + 2] == 5 && d[i + 3] == 6) { eocd = i; break; }
+        if (eocd < 0) return names;
+        int count = U16(d, eocd + 10);
+        long p = (uint)(U16(d, eocd + 16) | U16(d, eocd + 18) << 16);
+        for (; count > 0 && p + 46 <= d.Length; count--)
+        {
+            int q = (int)p;
+            if (d[q] != (byte)'P' || d[q + 1] != (byte)'K' || d[q + 2] != 1 || d[q + 3] != 2) break;
+            int n = U16(d, q + 28), x = U16(d, q + 30), c = U16(d, q + 32);
+            if (q + 46 + n > d.Length) break;
+            names.Add(System.Text.Encoding.UTF8.GetString(d, q + 46, n));
+            p = (long)q + 46 + n + x + c;
+        }
+        return names;
+    }
+
+    private static int U16(byte[] d, int i) => d[i] | d[i + 1] << 8;
 }
