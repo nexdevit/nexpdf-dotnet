@@ -6,6 +6,7 @@ using Xunit;
 
 // End-to-end test against the native library. The licensed part runs when NEXPDF_LICENSE holds a key or a
 // license.xml path (platform $NEXPDF_PLATFORM, default "server"; app id $NEXPDF_APP_ID, default "sdk-tests").
+[Collection("native license")]
 public class EndToEnd
 {
     private static string Fixture([System.Runtime.CompilerServices.CallerFilePath] string here = "") =>

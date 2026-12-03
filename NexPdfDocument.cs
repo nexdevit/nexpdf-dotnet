@@ -40,9 +40,10 @@ public sealed partial class NexPdfDocument : IDisposable
     /// encrypted files.</summary>
     public static NexPdfDocument OpenBytes(byte[] data, string? password = null)
     {
-        if (password != null) return OpenBytesWithPassword(data, password);
+        // Office files, books and comics are converted; they carry no PDF password.
         if (ZipKind.IsEbook(data)) return OpenEbook(data);
         if (ZipKind.IsZip(data)) return OpenOffice(data);
+        if (password != null) return OpenBytesWithPassword(data, password);
         Native.nexpdf_clear_error();
         return Adopt(Native.nexpdf_open_bytes(data, (nuint)data.Length));
     }
@@ -70,7 +71,9 @@ public sealed partial class NexPdfDocument : IDisposable
         get
         {
             Native.nexpdf_clear_error();
-            return Native.Checked(Native.nexpdf_page_count(Handle));
+            var count = Native.Checked(Native.nexpdf_page_count(Handle));
+            GC.KeepAlive(this);
+            return count;
         }
     }
 

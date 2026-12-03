@@ -70,6 +70,8 @@ internal static partial class Native
     [DllImport(Lib)] internal static extern int nexpdf_import_xfdf(IntPtr doc, [MarshalAs(UnmanagedType.LPUTF8Str)] string? xfdf);
     [DllImport(Lib)] internal static extern int nexpdf_flatten_annotations(IntPtr doc, int pageIndex);
     [DllImport(Lib)] internal static extern int nexpdf_set_annotation_contents(IntPtr doc, uint num, ushort generation, [MarshalAs(UnmanagedType.LPUTF8Str)] string? contents);
+    [DllImport(Lib)] internal static extern int nexpdf_set_annotation_flags(IntPtr doc, uint num, ushort generation, [MarshalAs(UnmanagedType.LPUTF8Str)] string? flagsJson);
+    [DllImport(Lib)] internal static extern int nexpdf_set_annotation_style(IntPtr doc, uint num, ushort generation, [MarshalAs(UnmanagedType.LPUTF8Str)] string? styleJson);
     [DllImport(Lib)] internal static extern IntPtr nexpdf_form_fields_json(IntPtr doc);
     [DllImport(Lib)] internal static extern int nexpdf_fill_form_field(IntPtr doc, [MarshalAs(UnmanagedType.LPUTF8Str)] string? name, [MarshalAs(UnmanagedType.LPUTF8Str)] string? value);
     [DllImport(Lib)] internal static extern int nexpdf_flatten_forms(IntPtr doc);
@@ -103,6 +105,7 @@ internal static partial class Native
     [DllImport(Lib)] internal static extern NexPdfBytes nexpdf_add_ltv(byte[] data, nuint dataLen);
     [DllImport(Lib)] internal static extern NexPdfBytes nexpdf_prepare_external_signature(IntPtr doc, byte[] cert, nuint certLen, [MarshalAs(UnmanagedType.LPUTF8Str)] string? optionsJson);
     [DllImport(Lib)] internal static extern NexPdfBytes nexpdf_external_signature_data(byte[] prepared, nuint preparedLen, byte[] cert, nuint certLen);
+    [DllImport(Lib)] internal static extern NexPdfBytes nexpdf_external_signature_data_with_options(byte[] prepared, nuint preparedLen, byte[] cert, nuint certLen, [MarshalAs(UnmanagedType.LPUTF8Str)] string? optionsJson);
     [DllImport(Lib)] internal static extern NexPdfBytes nexpdf_complete_external_signature(byte[] prepared, nuint preparedLen, byte[] cert, nuint certLen, byte[] signature, nuint signatureLen, int algorithm, [MarshalAs(UnmanagedType.LPUTF8Str)] string? optionsJson);
     [DllImport(Lib)] internal static extern IntPtr nexpdf_verify_signatures_with_roots_json(byte[] data, nuint dataLen, [MarshalAs(UnmanagedType.LPUTF8Str)] string? rootsPem);
     [DllImport(Lib)] internal static extern IntPtr nexpdf_compare_json(IntPtr a, IntPtr b, double dpi);
@@ -126,18 +129,83 @@ internal static partial class Native
     [DllImport(Lib)] internal static extern int nexpdf_replace_image(IntPtr doc, nuint page, [MarshalAs(UnmanagedType.LPUTF8Str)] string? id, byte[] rgb, nuint rgbLen, uint width, uint height);
     [DllImport(Lib)] internal static extern int nexpdf_remove_attachment(IntPtr doc, [MarshalAs(UnmanagedType.LPUTF8Str)] string? name);
     [DllImport(Lib)] internal static extern int nexpdf_add_file_attachment_annot(IntPtr doc, nuint pageIndex, double x, double y, [MarshalAs(UnmanagedType.LPUTF8Str)] string? name, byte[] data, nuint dataLen, [MarshalAs(UnmanagedType.LPUTF8Str)] string? mime, [MarshalAs(UnmanagedType.LPUTF8Str)] string? description);
+    [DllImport(Lib)] internal static extern IntPtr nexpdf_template_docx_to_pdf(byte[] templateBytes, nuint templateBytesLen, [MarshalAs(UnmanagedType.LPUTF8Str)] string? dataJson, [MarshalAs(UnmanagedType.LPUTF8Str)] string? optionsJson);
+    [DllImport(Lib)] internal static extern NexPdfBytes nexpdf_template_docx_fill(byte[] templateBytes, nuint templateBytesLen, [MarshalAs(UnmanagedType.LPUTF8Str)] string? dataJson);
+    [DllImport(Lib)] internal static extern IntPtr nexpdf_template_html_to_pdf([MarshalAs(UnmanagedType.LPUTF8Str)] string? htmlUtf8, [MarshalAs(UnmanagedType.LPUTF8Str)] string? dataJson, [MarshalAs(UnmanagedType.LPUTF8Str)] string? optionsJson);
+    [DllImport(Lib)] internal static extern int nexpdf_template_fill_pdf(IntPtr doc, [MarshalAs(UnmanagedType.LPUTF8Str)] string? dataJson, [MarshalAs(UnmanagedType.LPUTF8Str)] string? optionsJson);
+    [DllImport(Lib)] internal static extern NexPdfBytes nexpdf_add_document_timestamp(IntPtr doc, [MarshalAs(UnmanagedType.LPUTF8Str)] string? optionsJson);
+    [DllImport(Lib)] internal static extern NexPdfBytes nexpdf_add_document_timestamp_bytes(byte[] data, nuint dataLen, [MarshalAs(UnmanagedType.LPUTF8Str)] string? optionsJson);
+    [DllImport(Lib)] internal static extern NexPdfBytes nexpdf_prepare_document_timestamp(IntPtr doc, [MarshalAs(UnmanagedType.LPUTF8Str)] string? optionsJson);
+    [DllImport(Lib)] internal static extern NexPdfBytes nexpdf_document_timestamp_request(byte[] prepared, nuint preparedLen, [MarshalAs(UnmanagedType.LPUTF8Str)] string? hash);
+    [DllImport(Lib)] internal static extern NexPdfBytes nexpdf_complete_document_timestamp(byte[] prepared, nuint preparedLen, byte[] token, nuint tokenLen);
+    [DllImport(Lib)] internal static extern int nexpdf_reply_to_annotation(IntPtr doc, nuint pageIndex, uint num, ushort generation, [MarshalAs(UnmanagedType.LPUTF8Str)] string? author, [MarshalAs(UnmanagedType.LPUTF8Str)] string? text);
+    [DllImport(Lib)] internal static extern IntPtr nexpdf_annotation_replies_json(IntPtr doc, nuint pageIndex, uint num, ushort generation);
+    [DllImport(Lib)] internal static extern int nexpdf_set_annotation_state(IntPtr doc, nuint pageIndex, uint num, ushort generation, [MarshalAs(UnmanagedType.LPUTF8Str)] string? author, [MarshalAs(UnmanagedType.LPUTF8Str)] string? state);
+    [DllImport(Lib)] internal static extern IntPtr nexpdf_extract_tables_json(IntPtr doc, int pageIndex, [MarshalAs(UnmanagedType.LPUTF8Str)] string? optionsJson);
+    [DllImport(Lib)] internal static extern IntPtr nexpdf_extract_key_values_json(IntPtr doc, [MarshalAs(UnmanagedType.LPUTF8Str)] string? optionsJson);
+    [DllImport(Lib)] internal static extern IntPtr nexpdf_extraction_prompt_json(IntPtr doc, [MarshalAs(UnmanagedType.LPUTF8Str)] string? schemaJson, [MarshalAs(UnmanagedType.LPUTF8Str)] string? optionsJson);
+    [DllImport(Lib)] internal static extern IntPtr nexpdf_extraction_validate_json(IntPtr doc, [MarshalAs(UnmanagedType.LPUTF8Str)] string? schemaJson, [MarshalAs(UnmanagedType.LPUTF8Str)] string? answerJson);
+    [DllImport(Lib)] internal static extern IntPtr nexpdf_classify_document_json(IntPtr doc, [MarshalAs(UnmanagedType.LPUTF8Str)] string? labelsJson);
+    [DllImport(Lib)] internal static extern IntPtr nexpdf_xfa_info_json(IntPtr doc);
+    [DllImport(Lib)] internal static extern IntPtr nexpdf_xfa_export_data(IntPtr doc, [MarshalAs(UnmanagedType.LPUTF8Str)] string? format);
+    [DllImport(Lib)] internal static extern int nexpdf_xfa_import_data(IntPtr doc, [MarshalAs(UnmanagedType.LPUTF8Str)] string? data, [MarshalAs(UnmanagedType.LPUTF8Str)] string? format);
+    [DllImport(Lib)] internal static extern int nexpdf_xfa_to_acroform(IntPtr doc);
+    [DllImport(Lib)] internal static extern int nexpdf_xfa_flatten(IntPtr doc);
+    [DllImport(Lib)] internal static extern int nexpdf_xfa_remove(IntPtr doc);
+    [DllImport(Lib)] internal static extern IntPtr nexpdf_xfa_to_acroform_json(IntPtr doc, [MarshalAs(UnmanagedType.LPUTF8Str)] string? optionsJson);
+    [DllImport(Lib)] internal static extern IntPtr nexpdf_xfa_run_scripts_json(IntPtr doc);
+    [DllImport(Lib)] internal static extern int nexpdf_register_fallback_font(byte[] data, nuint dataLen);
+    [DllImport(Lib)] internal static extern IntPtr nexpdf_compare_text_json(IntPtr a, IntPtr b, [MarshalAs(UnmanagedType.LPUTF8Str)] string? optionsJson);
+    [DllImport(Lib)] internal static extern NexPdfBytes nexpdf_compare_annotate(IntPtr a, IntPtr b, [MarshalAs(UnmanagedType.LPUTF8Str)] string? optionsJson);
+    [DllImport(Lib)] internal static extern IntPtr nexpdf_read_barcodes_json(IntPtr doc, int pageIndex, [MarshalAs(UnmanagedType.LPUTF8Str)] string? optionsJson);
+    [DllImport(Lib)] internal static extern IntPtr nexpdf_read_barcodes_image_json(byte[] data, nuint dataLen, [MarshalAs(UnmanagedType.LPUTF8Str)] string? optionsJson);
+    [DllImport(Lib)] internal static extern int nexpdf_add_barcode(IntPtr doc, nuint pageIndex, double llx, double lly, double urx, double ury, [MarshalAs(UnmanagedType.LPUTF8Str)] string? format, [MarshalAs(UnmanagedType.LPUTF8Str)] string? text);
+    [DllImport(Lib)] internal static extern int nexpdf_ocr_load_model([MarshalAs(UnmanagedType.LPUTF8Str)] string? optionsJson, byte[] model, nuint modelLen, [MarshalAs(UnmanagedType.LPUTF8Str)] string? dictionary);
+    [DllImport(Lib)] internal static extern IntPtr nexpdf_ocr_models_json();
+    [DllImport(Lib)] internal static extern int nexpdf_ocr_unload_models([MarshalAs(UnmanagedType.LPUTF8Str)] string? languages);
+    [DllImport(Lib)] internal static extern IntPtr nexpdf_sync_export_json(IntPtr doc, ulong sinceVersion);
+    [DllImport(Lib)] internal static extern IntPtr nexpdf_sync_export_local_json(IntPtr doc, ulong sinceVersion);
+    [DllImport(Lib)] internal static extern IntPtr nexpdf_sync_apply_json(IntPtr doc, [MarshalAs(UnmanagedType.LPUTF8Str)] string? changesJson);
+    [DllImport(Lib)] internal static extern IntPtr nexpdf_sync_snapshot_json(IntPtr doc);
+    [DllImport(Lib)] internal static extern int nexpdf_sync_set_client_id(IntPtr doc, [MarshalAs(UnmanagedType.LPUTF8Str)] string? clientId);
+    [DllImport(Lib)] internal static extern IntPtr nexpdf_validate_pdfa_json(IntPtr doc, [MarshalAs(UnmanagedType.LPUTF8Str)] string? level);
+    [DllImport(Lib)] internal static extern IntPtr nexpdf_validate_pdfua_json(IntPtr doc);
+    [DllImport(Lib)] internal static extern int nexpdf_convert_pdfa_level(IntPtr doc, [MarshalAs(UnmanagedType.LPUTF8Str)] string? level);
+    [DllImport(Lib)] internal static extern NexPdfBytes nexpdf_signature_timestamp_request(byte[] data, nuint dataLen, [MarshalAs(UnmanagedType.LPUTF8Str)] string? hash);
+    [DllImport(Lib)] internal static extern NexPdfBytes nexpdf_add_signature_timestamp(byte[] data, nuint dataLen, byte[] token, nuint tokenLen);
+    [DllImport(Lib)] internal static extern IntPtr nexpdf_ltv_requests_json(byte[] data, nuint dataLen, [MarshalAs(UnmanagedType.LPUTF8Str)] string? responsesJson);
+    [DllImport(Lib)] internal static extern NexPdfBytes nexpdf_add_ltv_with_responses(byte[] data, nuint dataLen, [MarshalAs(UnmanagedType.LPUTF8Str)] string? responsesJson);
+    [DllImport(Lib)] internal static extern IntPtr nexpdf_page_words_json(IntPtr doc, nuint pageIndex, [MarshalAs(UnmanagedType.LPUTF8Str)] string? optionsJson);
+    [DllImport(Lib)] internal static extern int nexpdf_add_barcode_ex(IntPtr doc, nuint pageIndex, double llx, double lly, double urx, double ury, [MarshalAs(UnmanagedType.LPUTF8Str)] string? format, [MarshalAs(UnmanagedType.LPUTF8Str)] string? text, [MarshalAs(UnmanagedType.LPUTF8Str)] string? optionsJson);
+    [DllImport(Lib)] internal static extern NexPdfBytes nexpdf_template_docx_fill_with(byte[] templateBytes, nuint templateBytesLen, [MarshalAs(UnmanagedType.LPUTF8Str)] string? dataJson, [MarshalAs(UnmanagedType.LPUTF8Str)] string? optionsJson);
+    [DllImport(Lib)] internal static extern IntPtr nexpdf_validate_lta_json(byte[] data, nuint dataLen, [MarshalAs(UnmanagedType.LPUTF8Str)] string? trustRootsPem);
+    [DllImport(Lib)] internal static extern IntPtr nexpdf_convert_pdfa_json(IntPtr doc, [MarshalAs(UnmanagedType.LPUTF8Str)] string? level, double flattenDpi, int substituteFonts);
+    [DllImport(Lib)] internal static extern IntPtr nexpdf_convert_pdfua_json(IntPtr doc, int part, [MarshalAs(UnmanagedType.LPUTF8Str)] string? lang);
+    [DllImport(Lib)] internal static extern IntPtr nexpdf_validate_pdfua_part_json(IntPtr doc, int part);
+    [DllImport(Lib)] internal static extern IntPtr nexpdf_register_substitute_font(byte[] data, nuint dataLen);
+    [DllImport(Lib)] internal static extern IntPtr nexpdf_open_xlsx_with_clock(byte[] data, nuint dataLen, double clockUnixSeconds);
+    [DllImport(Lib)] internal static extern IntPtr nexpdf_open_docx_with_options_json(byte[] data, nuint dataLen, [MarshalAs(UnmanagedType.LPUTF8Str)] string? optionsJson);
+    [DllImport(Lib)] internal static extern NexPdfBytes nexpdf_xlsx_edit(byte[] data, nuint dataLen, [MarshalAs(UnmanagedType.LPUTF8Str)] string? editsJson);
+    [DllImport(Lib)] internal static extern IntPtr nexpdf_xlsx_cells_json(byte[] data, nuint dataLen, [MarshalAs(UnmanagedType.LPUTF8Str)] string? optionsJson);
+    [DllImport(Lib)] internal static extern NexPdfBytes nexpdf_docx_edit(byte[] data, nuint dataLen, [MarshalAs(UnmanagedType.LPUTF8Str)] string? opsJson);
+    [DllImport(Lib)] internal static extern IntPtr nexpdf_docx_paragraphs_json(byte[] data, nuint dataLen);
+    [DllImport(Lib)] internal static extern int nexpdf_set_signature_appearance(IntPtr doc, [MarshalAs(UnmanagedType.LPUTF8Str)] string? name, byte[] rgba, nuint rgbaLen, uint width, uint height);
 }
 
 public sealed partial class NexPdfDocument
 {
     /// <summary>
-    /// `nexpdf_save_bytes`
+    /// A document opened from a signed PDF keeps its signatures valid: unchanged, the original bytes
+    /// come back; with changes they are appended as an incremental update. Changing the password of
+    /// a signed document, or nexpdf_save_linearized, rewrites the file and breaks its signatures.
     /// </summary>
     public byte[] SaveBytes()
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.TakeBytes(Native.nexpdf_save_bytes(Handle));
+        var result = Native.TakeBytes(Native.nexpdf_save_bytes(Handle));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -147,7 +215,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.TakeBytes(Native.nexpdf_save_linearized(Handle));
+        var result = Native.TakeBytes(Native.nexpdf_save_linearized(Handle));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -157,7 +227,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.TakeString(Native.nexpdf_extract_page_text(Handle, checked((nuint)pageIndex)));
+        var result = Native.TakeString(Native.nexpdf_extract_page_text(Handle, checked((nuint)pageIndex)));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -167,7 +239,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.TakeString(Native.nexpdf_extract_markdown(Handle));
+        var result = Native.TakeString(Native.nexpdf_extract_markdown(Handle));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -177,7 +251,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.TakeString(Native.nexpdf_to_html(Handle));
+        var result = Native.TakeString(Native.nexpdf_to_html(Handle));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -187,7 +263,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.TakeString(Native.nexpdf_to_json(Handle));
+        var result = Native.TakeString(Native.nexpdf_to_json(Handle));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -197,7 +275,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.TakeString(Native.nexpdf_to_xml(Handle));
+        var result = Native.TakeString(Native.nexpdf_to_xml(Handle));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -207,7 +287,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.TakeString(Native.nexpdf_to_csv(Handle));
+        var result = Native.TakeString(Native.nexpdf_to_csv(Handle));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -217,7 +299,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.TakeString(Native.nexpdf_to_rtf(Handle));
+        var result = Native.TakeString(Native.nexpdf_to_rtf(Handle));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -227,7 +311,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.TakeBytes(Native.nexpdf_to_docx(Handle));
+        var result = Native.TakeBytes(Native.nexpdf_to_docx(Handle));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -237,7 +323,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.TakeBytes(Native.nexpdf_to_xlsx(Handle));
+        var result = Native.TakeBytes(Native.nexpdf_to_xlsx(Handle));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -247,7 +335,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.TakeBytes(Native.nexpdf_to_pptx(Handle));
+        var result = Native.TakeBytes(Native.nexpdf_to_pptx(Handle));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -258,19 +348,31 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_insert_image_pages(Handle, checked((nuint)index), data, (nuint)data.Length));
+        var result = Native.Checked(Native.nexpdf_insert_image_pages(Handle, checked((nuint)index), data, (nuint)data.Length));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
     /// OCR: recognise scanned pages and add a searchable text layer. options_json may be NULL:
-    /// {"engine":"auto|builtin|tesseract","languages":"por+eng","dpi":300,"pages":[0],"force":false}
-    /// Returns a JSON report (free with nexpdf_free_string) or NULL.
+    /// {"engine":"auto|builtin|tesseract|neural","languages":"por+eng","dpi":300,"pages":[0],"force":false}
+    /// "languages" (codes joined by "+", "," or spaces): Tesseract codes, or the codes neural models
+    /// were loaded for (when empty or missing, these two use "por+eng+spa"). The built-in engine supports eng, por, spa, fra,
+    /// deu, ita, nld and cat (aliases en, pt, es, fr/fre, de/ger, it, nl/dut, ca; "" = all of them):
+    /// it reads only the letters of the listed languages (ß, é, ñ, ã, ...) and corrects doubtful
+    /// words with their lexicons. Codes it does not support are listed in "warnings"; when it
+    /// supports none of them the call fails (NULL, see nexpdf_last_error).
+    /// Returns a JSON report {"engine","pages","skipped","words","confidence","text":[...],
+    /// "languages":[...],"warnings":[...]} ("languages": those the built-in engine read) to free
+    /// with nexpdf_free_string, or NULL.
     /// </summary>
     public string Ocr(string? optionsJson = null)
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.TakeString(Native.nexpdf_ocr(Handle, optionsJson));
+        var result = Native.TakeString(Native.nexpdf_ocr(Handle, optionsJson));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -281,7 +383,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.TakeString(Native.nexpdf_to_reflow_html(Handle, optionsJson));
+        var result = Native.TakeString(Native.nexpdf_to_reflow_html(Handle, optionsJson));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -293,7 +397,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_set_page_background(Handle, optionsJson, rgb, (nuint)rgb.Length, width, height));
+        var result = Native.Checked(Native.nexpdf_set_page_background(Handle, optionsJson, rgb, (nuint)rgb.Length, width, height));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -303,7 +409,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_remove_page_background(Handle, pagesJson));
+        var result = Native.Checked(Native.nexpdf_remove_page_background(Handle, pagesJson));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -313,7 +421,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_add_image_stamp(Handle, checked((nuint)page), llx, lly, urx, ury, rgba, (nuint)rgba.Length, width, height, opacity));
+        var result = Native.Checked(Native.nexpdf_add_image_stamp(Handle, checked((nuint)page), llx, lly, urx, ury, rgba, (nuint)rgba.Length, width, height, opacity));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -324,7 +434,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.TakeString(Native.nexpdf_add_measurement(Handle, checked((nuint)page), json));
+        var result = Native.TakeString(Native.nexpdf_add_measurement(Handle, checked((nuint)page), json));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -334,27 +446,34 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.TakeString(Native.nexpdf_measurements_json(Handle));
+        var result = Native.TakeString(Native.nexpdf_measurements_json(Handle));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
     /// `nexpdf_add_watermark`
     /// </summary>
-    public int AddWatermark(string? text = null)
+    public int AddWatermark(string? text)
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_add_watermark(Handle, text));
+        var result = Native.Checked(Native.nexpdf_add_watermark(Handle, text));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
-    /// `nexpdf_encrypt_aes256`
+    /// AES-256. user_pw "" or NULL with an owner password: opens without a password, content
+    /// encrypted, permissions (print and fill forms) enforced. Empty owner_pw = user_pw; both empty fails.
     /// </summary>
     public int EncryptAes256(string? userPw = null, string? ownerPw = null)
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_encrypt_aes256(Handle, userPw, ownerPw));
+        var result = Native.Checked(Native.nexpdf_encrypt_aes256(Handle, userPw, ownerPw));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -364,7 +483,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_convert_pdfa(Handle));
+        var result = Native.Checked(Native.nexpdf_convert_pdfa(Handle));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -374,7 +495,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_convert_pdfx(Handle));
+        var result = Native.Checked(Native.nexpdf_convert_pdfx(Handle));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -384,7 +507,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_reverse_pages(Handle));
+        var result = Native.Checked(Native.nexpdf_reverse_pages(Handle));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -394,7 +519,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_rotate_page(Handle, checked((nuint)pageIndex), degrees));
+        var result = Native.Checked(Native.nexpdf_rotate_page(Handle, checked((nuint)pageIndex), degrees));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -404,7 +531,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_delete_page(Handle, checked((nuint)pageIndex)));
+        var result = Native.Checked(Native.nexpdf_delete_page(Handle, checked((nuint)pageIndex)));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -414,7 +543,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_add_blank_page(Handle));
+        var result = Native.Checked(Native.nexpdf_add_blank_page(Handle));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -424,7 +555,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_set_overprint(Handle, mode));
+        var result = Native.Checked(Native.nexpdf_set_overprint(Handle, mode));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -434,7 +567,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.TakeBytes(Native.nexpdf_render_page_png(Handle, checked((nuint)pageIndex), dpi));
+        var result = Native.TakeBytes(Native.nexpdf_render_page_png(Handle, checked((nuint)pageIndex), dpi));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -444,7 +579,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.TakeBytes(Native.nexpdf_render_thumb_png(Handle, checked((nuint)pageIndex), maxDim));
+        var result = Native.TakeBytes(Native.nexpdf_render_thumb_png(Handle, checked((nuint)pageIndex), maxDim));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -454,7 +591,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.nexpdf_page_width(Handle, checked((nuint)pageIndex));
+        var result = Native.nexpdf_page_width(Handle, checked((nuint)pageIndex));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -464,7 +603,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.nexpdf_page_height(Handle, checked((nuint)pageIndex));
+        var result = Native.nexpdf_page_height(Handle, checked((nuint)pageIndex));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -475,7 +616,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.TakeString(Native.nexpdf_page_view_json(Handle, checked((nuint)pageIndex)));
+        var result = Native.TakeString(Native.nexpdf_page_view_json(Handle, checked((nuint)pageIndex)));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -485,17 +628,21 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_add_annotation(Handle, checked((nuint)pageIndex), kind, colorHex, opacity, contents, llx, lly, urx, ury));
+        var result = Native.Checked(Native.nexpdf_add_annotation(Handle, checked((nuint)pageIndex), kind, colorHex, opacity, contents, llx, lly, urx, ury));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
     /// `nexpdf_add_ink`
     /// </summary>
-    public int AddInk(int pageIndex, string? colorHex, double strokeWidth, double opacity, string? coords = null)
+    public int AddInk(int pageIndex, string? colorHex, double strokeWidth, double opacity, string? coords)
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_add_ink(Handle, checked((nuint)pageIndex), colorHex, strokeWidth, opacity, coords));
+        var result = Native.Checked(Native.nexpdf_add_ink(Handle, checked((nuint)pageIndex), colorHex, strokeWidth, opacity, coords));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -505,17 +652,24 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_add_line(Handle, checked((nuint)pageIndex), kind, colorHex, opacity, strokeWidth, x1, y1, x2, y2));
+        var result = Native.Checked(Native.nexpdf_add_line(Handle, checked((nuint)pageIndex), kind, colorHex, opacity, strokeWidth, x1, y1, x2, y2));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
-    /// `nexpdf_annotations_json`
+    /// Annotations of a page (form widgets, links and popups excluded): [{"num","gen","kind","color",
+    /// "contents","llx","lly","urx","ury","author","subject","created","modified" (ISO 8601 or null),
+    /// "opacity","border_width","flags":["print","readonly",...],"flags_value"}]. File attachments
+    /// ("kind":"FileAttachment") add "file_name".
     /// </summary>
     public string AnnotationsJson(int pageIndex)
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.TakeString(Native.nexpdf_annotations_json(Handle, checked((nuint)pageIndex)));
+        var result = Native.TakeString(Native.nexpdf_annotations_json(Handle, checked((nuint)pageIndex)));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -525,7 +679,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_remove_annotation(Handle, checked((nuint)pageIndex), num, generation));
+        var result = Native.Checked(Native.nexpdf_remove_annotation(Handle, checked((nuint)pageIndex), num, generation));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -535,17 +691,21 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_move_annotation(Handle, num, generation, dx, dy));
+        var result = Native.Checked(Native.nexpdf_move_annotation(Handle, num, generation, dx, dy));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
     /// `nexpdf_search_json`
     /// </summary>
-    public string SearchJson(string? query = null)
+    public string SearchJson(string? query)
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.TakeString(Native.nexpdf_search_json(Handle, query));
+        var result = Native.TakeString(Native.nexpdf_search_json(Handle, query));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -555,7 +715,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.TakeString(Native.nexpdf_page_blocks_json(Handle, checked((nuint)pageIndex)));
+        var result = Native.TakeString(Native.nexpdf_page_blocks_json(Handle, checked((nuint)pageIndex)));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -565,17 +727,23 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_edit_text_block(Handle, checked((nuint)pageIndex), text, colorHex, fontSize, bold, italic, replaceExisting, llx, lly, urx, ury));
+        var result = Native.Checked(Native.nexpdf_edit_text_block(Handle, checked((nuint)pageIndex), text, colorHex, fontSize, bold, italic, replaceExisting, llx, lly, urx, ury));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
-    /// `nexpdf_add_form_field`
+    /// kind: text, checkbox, radio, combobox, listbox, button, signature or barcode. Check boxes and
+    /// radio buttons start unchecked (/AS /Off; /Yes is the ticked state). 1 on success, 0 on error
+    /// (unknown kind, duplicate name, bad page).
     /// </summary>
     public int AddFormField(int pageIndex, string? kind, string? name, double llx, double lly, double urx, double ury)
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_add_form_field(Handle, checked((nuint)pageIndex), kind, name, llx, lly, urx, ury));
+        var result = Native.Checked(Native.nexpdf_add_form_field(Handle, checked((nuint)pageIndex), kind, name, llx, lly, urx, ury));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -585,7 +753,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_apply_redaction(Handle, checked((nuint)pageIndex), llx, lly, urx, ury, fillWhite));
+        var result = Native.Checked(Native.nexpdf_apply_redaction(Handle, checked((nuint)pageIndex), llx, lly, urx, ury, fillWhite));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -597,7 +767,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_redact_matches(Handle, query, mode, fillWhite));
+        var result = Native.Checked(Native.nexpdf_redact_matches(Handle, query, mode, fillWhite));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -609,7 +781,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.TakeString(Native.nexpdf_auto_tag(Handle, lang, force));
+        var result = Native.TakeString(Native.nexpdf_auto_tag(Handle, lang, force));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -622,7 +796,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.TakeString(Native.nexpdf_ask_document(Handle, question, k, maxChars));
+        var result = Native.TakeString(Native.nexpdf_ask_document(Handle, question, k, maxChars));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -632,7 +808,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_duplicate_page(Handle, checked((nuint)pageIndex)));
+        var result = Native.Checked(Native.nexpdf_duplicate_page(Handle, checked((nuint)pageIndex)));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -642,17 +820,21 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.TakeString(Native.nexpdf_export_xfdf(Handle));
+        var result = Native.TakeString(Native.nexpdf_export_xfdf(Handle));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
     /// `nexpdf_import_xfdf`
     /// </summary>
-    public int ImportXfdf(string? xfdf = null)
+    public int ImportXfdf(string? xfdf)
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_import_xfdf(Handle, xfdf));
+        var result = Native.Checked(Native.nexpdf_import_xfdf(Handle, xfdf));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -662,37 +844,79 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_flatten_annotations(Handle, pageIndex));
+        var result = Native.Checked(Native.nexpdf_flatten_annotations(Handle, pageIndex));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
     /// `nexpdf_set_annotation_contents`
     /// </summary>
-    public int SetAnnotationContents(uint num, ushort generation, string? contents = null)
+    public int SetAnnotationContents(uint num, ushort generation, string? contents)
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_set_annotation_contents(Handle, num, generation, contents));
+        var result = Native.Checked(Native.nexpdf_set_annotation_contents(Handle, num, generation, contents));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
-    /// Forms (module: forms)
+    /// Annotation flags (/F). flags_json: {"readonly":true,"print":false} changes only the flags it
+    /// names; ["print","locked"] sets exactly these; a number is the bitmask. Names: invisible, hidden,
+    /// print, nozoom, norotate, noview, readonly, locked, togglenoview, lockedcontents. XFDF import and
+    /// export keep them (flags="print,readonly"). 1 on success.
+    /// </summary>
+    public int SetAnnotationFlags(uint num, ushort generation, string? flagsJson)
+    {
+        ThrowIfDisposed();
+        Native.nexpdf_clear_error();
+        var result = Native.Checked(Native.nexpdf_set_annotation_flags(Handle, num, generation, flagsJson));
+        GC.KeepAlive(this);
+        return result;
+    }
+
+    /// <summary>
+    /// Colour, opacity and border width, then a new appearance: {"color":"#RRGGBB","opacity":0.5,
+    /// "border_width":2}, every key optional (a missing key keeps the current value). 1 on success.
+    /// </summary>
+    public int SetAnnotationStyle(uint num, ushort generation, string? styleJson)
+    {
+        ThrowIfDisposed();
+        Native.nexpdf_clear_error();
+        var result = Native.Checked(Native.nexpdf_set_annotation_style(Handle, num, generation, styleJson));
+        GC.KeepAlive(this);
+        return result;
+    }
+
+    /// <summary>
+    /// [{"name","kind","value","llx","lly","urx","ury","page","widgets":[{"num","gen","page","llx",...,
+    /// "on_state"}],"read_only","required"}]; page is the first widget's 0-based page or null, on_state
+    /// the export value of a check box / radio widget. Choice fields add "combo","editable",
+    /// "multi_select","options":[{"value","text"}] (export value, displayed text). Every field adds
+    /// "align" (left, center, right) and, from its /DA, "font_size" (null = auto) and "text_color"
+    /// ("#rrggbb"); text fields add "multiline","password","comb","scroll" and "max_len"; signature
+    /// fields add "signed" (digitally) and "has_appearance".
     /// </summary>
     public string FormFieldsJson()
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.TakeString(Native.nexpdf_form_fields_json(Handle));
+        var result = Native.TakeString(Native.nexpdf_form_fields_json(Handle));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
     /// `nexpdf_fill_form_field`
     /// </summary>
-    public int FillFormField(string? name = null, string? value = null)
+    public int FillFormField(string? name, string? value)
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_fill_form_field(Handle, name, value));
+        var result = Native.Checked(Native.nexpdf_fill_form_field(Handle, name, value));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -702,7 +926,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_flatten_forms(Handle));
+        var result = Native.Checked(Native.nexpdf_flatten_forms(Handle));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -712,17 +938,22 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.TakeString(Native.nexpdf_export_form_json(Handle));
+        var result = Native.TakeString(Native.nexpdf_export_form_json(Handle));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
-    /// `nexpdf_import_form_json`
+    /// {"name":"text","check":true,"list":["a","b"]}; returns the fields set, -1 on malformed JSON or
+    /// when no named field exists.
     /// </summary>
-    public int ImportFormJson(string? json = null)
+    public int ImportFormJson(string? json)
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_import_form_json(Handle, json));
+        var result = Native.Checked(Native.nexpdf_import_form_json(Handle, json));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -733,7 +964,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_recalculate_forms(Handle));
+        var result = Native.Checked(Native.nexpdf_recalculate_forms(Handle));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -743,7 +976,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.TakeBytes(Native.nexpdf_export_form_fdf(Handle, pdfName));
+        var result = Native.TakeBytes(Native.nexpdf_export_form_fdf(Handle, pdfName));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -753,7 +988,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_import_form_fdf(Handle, data, (nuint)data.Length));
+        var result = Native.Checked(Native.nexpdf_import_form_fdf(Handle, data, (nuint)data.Length));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -763,17 +1000,21 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.TakeString(Native.nexpdf_export_form_xfdf(Handle, pdfName));
+        var result = Native.TakeString(Native.nexpdf_export_form_xfdf(Handle, pdfName));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
     /// `nexpdf_import_form_xfdf`
     /// </summary>
-    public int ImportFormXfdf(string? xfdf = null)
+    public int ImportFormXfdf(string? xfdf)
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_import_form_xfdf(Handle, xfdf));
+        var result = Native.Checked(Native.nexpdf_import_form_xfdf(Handle, xfdf));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -783,7 +1024,10 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_append_document(Handle, other.Handle));
+        var result = Native.Checked(Native.nexpdf_append_document(Handle, other.Handle));
+        GC.KeepAlive(this);
+        GC.KeepAlive(other);
+        return result;
     }
 
     /// <summary>
@@ -793,7 +1037,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return NexPdfDocument.Adopt(Native.nexpdf_extract_pages(Handle, indices, (nuint)indices.Length));
+        var result = NexPdfDocument.Adopt(Native.nexpdf_extract_pages(Handle, indices, (nuint)indices.Length));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -803,7 +1049,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_move_page(Handle, checked((nuint)from), checked((nuint)to)));
+        var result = Native.Checked(Native.nexpdf_move_page(Handle, checked((nuint)from), checked((nuint)to)));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -813,7 +1061,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_crop_page(Handle, checked((nuint)pageIndex), llx, lly, urx, ury));
+        var result = Native.Checked(Native.nexpdf_crop_page(Handle, checked((nuint)pageIndex), llx, lly, urx, ury));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -826,17 +1076,21 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.TakeString(Native.nexpdf_page_labels_json(Handle));
+        var result = Native.TakeString(Native.nexpdf_page_labels_json(Handle));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
     /// `nexpdf_set_page_labels_json`
     /// </summary>
-    public int SetPageLabelsJson(string? json = null)
+    public int SetPageLabelsJson(string? json)
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_set_page_labels_json(Handle, json));
+        var result = Native.Checked(Native.nexpdf_set_page_labels_json(Handle, json));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -846,17 +1100,21 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.TakeString(Native.nexpdf_outlines_json(Handle));
+        var result = Native.TakeString(Native.nexpdf_outlines_json(Handle));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
     /// `nexpdf_set_outlines_json`
     /// </summary>
-    public int SetOutlinesJson(string? json = null)
+    public int SetOutlinesJson(string? json)
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_set_outlines_json(Handle, json));
+        var result = Native.Checked(Native.nexpdf_set_outlines_json(Handle, json));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -866,7 +1124,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.TakeString(Native.nexpdf_layers_json(Handle));
+        var result = Native.TakeString(Native.nexpdf_layers_json(Handle));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -876,7 +1136,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_set_layer_visible(Handle, num, generation, visible));
+        var result = Native.Checked(Native.nexpdf_set_layer_visible(Handle, num, generation, visible));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -886,7 +1148,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.TakeString(Native.nexpdf_metadata_json(Handle));
+        var result = Native.TakeString(Native.nexpdf_metadata_json(Handle));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -896,7 +1160,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_set_metadata(Handle, title, author, subject, keywords));
+        var result = Native.Checked(Native.nexpdf_set_metadata(Handle, title, author, subject, keywords));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -906,7 +1172,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_encrypt_with_permissions(Handle, userPw, ownerPw, permissions));
+        var result = Native.Checked(Native.nexpdf_encrypt_with_permissions(Handle, userPw, ownerPw, permissions));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -916,7 +1184,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_remove_watermarks(Handle));
+        var result = Native.Checked(Native.nexpdf_remove_watermarks(Handle));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -926,7 +1196,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_add_header_footer(Handle, header, footer, fontSize));
+        var result = Native.Checked(Native.nexpdf_add_header_footer(Handle, header, footer, fontSize));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -936,17 +1208,24 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_add_bates(Handle, prefix, start, digits));
+        var result = Native.Checked(Native.nexpdf_add_bates(Handle, prefix, start, digits));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
-    /// Digital signatures (module: signatures). Write the signed bytes as-is: re-saving breaks them.
+    /// Digital signatures (module: signatures). Keep the signed bytes as they are, or open them and save
+    /// with nexpdf_save_bytes (an incremental update keeps the signatures valid); other saves break them.
+    /// nexpdf_sign_pades signs invisibly with a new self-signed certificate, in a new field; for a
+    /// visible signature or an existing field use nexpdf_sign_pkcs12 (p12 NULL = self-signed).
     /// </summary>
     public byte[] SignPades(string? signer = null, string? reason = null, string? location = null)
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.TakeBytes(Native.nexpdf_sign_pades(Handle, signer, reason, location));
+        var result = Native.TakeBytes(Native.nexpdf_sign_pades(Handle, signer, reason, location));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -956,7 +1235,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.TakeBytes(Native.nexpdf_sign_pkcs12(Handle, p12, (nuint)p12.Length, password, optionsJson));
+        var result = Native.TakeBytes(Native.nexpdf_sign_pkcs12(Handle, p12, (nuint)p12.Length, password, optionsJson));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -965,15 +1246,18 @@ public sealed partial class NexPdfDocument
     /// 1. nexpdf_prepare_external_signature -&gt; PDF with an empty signature (options as for
     ///    nexpdf_sign_pkcs12: name, reason, location, field, appearance).
     /// 2. nexpdf_external_signature_data -&gt; bytes to sign (DER signed attributes; sign their
-    ///    SHA-256 on devices that take a digest).
+    ///    SHA-256 on devices that take a digest). With a "policy", use
+    ///    nexpdf_external_signature_data_with_options and pass it (and "level") again.
     /// 3. nexpdf_complete_external_signature -&gt; signed PDF. algorithm: 0 RSA PKCS#1 v1.5 SHA-256,
-    ///    1 ECDSA SHA-256 (DER or raw r||s). options: {"tsa_url":"…","ltv":true}.
+    ///    1 ECDSA SHA-256 (DER or raw r||s). options: {"tsa_url":"…","level":"B-T","ltv":true,"policy":"…"}.
     /// </summary>
     public byte[] PrepareExternalSignature(byte[] cert, string? optionsJson = null)
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.TakeBytes(Native.nexpdf_prepare_external_signature(Handle, cert, (nuint)cert.Length, optionsJson));
+        var result = Native.TakeBytes(Native.nexpdf_prepare_external_signature(Handle, cert, (nuint)cert.Length, optionsJson));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -983,7 +1267,10 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.TakeString(Native.nexpdf_compare_json(Handle, b.Handle, dpi));
+        var result = Native.TakeString(Native.nexpdf_compare_json(Handle, b.Handle, dpi));
+        GC.KeepAlive(this);
+        GC.KeepAlive(b);
+        return result;
     }
 
     /// <summary>
@@ -993,7 +1280,10 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.TakeBytes(Native.nexpdf_compare_overlay_png(Handle, b.Handle, checked((nuint)pageIndex), dpi));
+        var result = Native.TakeBytes(Native.nexpdf_compare_overlay_png(Handle, b.Handle, checked((nuint)pageIndex), dpi));
+        GC.KeepAlive(this);
+        GC.KeepAlive(b);
+        return result;
     }
 
     /// <summary>
@@ -1003,7 +1293,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.TakeString(Native.nexpdf_optimize(Handle));
+        var result = Native.TakeString(Native.nexpdf_optimize(Handle));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -1013,7 +1305,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.TakeString(Native.nexpdf_subset_fonts(Handle));
+        var result = Native.TakeString(Native.nexpdf_subset_fonts(Handle));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -1023,7 +1317,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return (long)Native.nexpdf_trim_memory(Handle);
+        var result = (long)Native.nexpdf_trim_memory(Handle);
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -1033,7 +1329,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return (long)Native.nexpdf_memory_usage_bytes(Handle);
+        var result = (long)Native.nexpdf_memory_usage_bytes(Handle);
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -1043,7 +1341,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.TakeString(Native.nexpdf_security_json(Handle));
+        var result = Native.TakeString(Native.nexpdf_security_json(Handle));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -1053,18 +1353,22 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_remove_password(Handle, password));
+        var result = Native.Checked(Native.nexpdf_remove_password(Handle, password));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
     /// Ink annotation with several strokes "x,y;x,y|x,y;x,y" (PDF points), subject "Signature".
     ///  Visual only; use nexpdf_sign_pades for a cryptographic signature.
     /// </summary>
-    public int AddInkSignature(int pageIndex, string? colorHex, double strokeWidth, string? strokes = null)
+    public int AddInkSignature(int pageIndex, string? colorHex, double strokeWidth, string? strokes)
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_add_ink_signature(Handle, checked((nuint)pageIndex), colorHex, strokeWidth, strokes));
+        var result = Native.Checked(Native.nexpdf_add_ink_signature(Handle, checked((nuint)pageIndex), colorHex, strokeWidth, strokes));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -1074,17 +1378,21 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.TakeString(Native.nexpdf_attachments_json(Handle));
+        var result = Native.TakeString(Native.nexpdf_attachments_json(Handle));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
     /// `nexpdf_attachment_data`
     /// </summary>
-    public byte[] AttachmentData(string? name = null)
+    public byte[] AttachmentData(string? name)
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.TakeBytes(Native.nexpdf_attachment_data(Handle, name));
+        var result = Native.TakeBytes(Native.nexpdf_attachment_data(Handle, name));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -1094,7 +1402,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_add_attachment(Handle, name, data, (nuint)data.Length, mime, description));
+        var result = Native.Checked(Native.nexpdf_add_attachment(Handle, name, data, (nuint)data.Length, mime, description));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -1105,17 +1415,21 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.TakeString(Native.nexpdf_page_content_json(Handle, checked((nuint)page)));
+        var result = Native.TakeString(Native.nexpdf_page_content_json(Handle, checked((nuint)page)));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
     /// `nexpdf_edit_text`
     /// </summary>
-    public int EditText(int page, string? id = null, string? changeJson = null)
+    public int EditText(int page, string? id, string? changeJson = null)
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_edit_text(Handle, checked((nuint)page), id, changeJson));
+        var result = Native.Checked(Native.nexpdf_edit_text(Handle, checked((nuint)page), id, changeJson));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -1125,17 +1439,21 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_add_page_text(Handle, checked((nuint)page), json));
+        var result = Native.Checked(Native.nexpdf_add_page_text(Handle, checked((nuint)page), json));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
     /// `nexpdf_delete_content`
     /// </summary>
-    public int DeleteContent(int page, string? id = null)
+    public int DeleteContent(int page, string? id)
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_delete_content(Handle, checked((nuint)page), id));
+        var result = Native.Checked(Native.nexpdf_delete_content(Handle, checked((nuint)page), id));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -1145,7 +1463,9 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_transform_image(Handle, checked((nuint)page), id, llx, lly, urx, ury));
+        var result = Native.Checked(Native.nexpdf_transform_image(Handle, checked((nuint)page), id, llx, lly, urx, ury));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -1155,17 +1475,21 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_replace_image(Handle, checked((nuint)page), id, rgb, (nuint)rgb.Length, width, height));
+        var result = Native.Checked(Native.nexpdf_replace_image(Handle, checked((nuint)page), id, rgb, (nuint)rgb.Length, width, height));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
     /// `nexpdf_remove_attachment`
     /// </summary>
-    public int RemoveAttachment(string? name = null)
+    public int RemoveAttachment(string? name)
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_remove_attachment(Handle, name));
+        var result = Native.Checked(Native.nexpdf_remove_attachment(Handle, name));
+        GC.KeepAlive(this);
+        return result;
     }
 
     /// <summary>
@@ -1175,7 +1499,548 @@ public sealed partial class NexPdfDocument
     {
         ThrowIfDisposed();
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_add_file_attachment_annot(Handle, checked((nuint)pageIndex), x, y, name, data, (nuint)data.Length, mime, description));
+        var result = Native.Checked(Native.nexpdf_add_file_attachment_annot(Handle, checked((nuint)pageIndex), x, y, name, data, (nuint)data.Length, mime, description));
+        GC.KeepAlive(this);
+        return result;
+    }
+
+    /// <summary>
+    /// Fills a PDF template in place: AcroForm fields by name (dotted names follow the data),
+    ///  placeholders in page text lines, then flattens with {"flatten":true}. Rows that no longer
+    ///  fit break onto new pages; {"header_height":pt,"footer_height":pt} (default: no header, a
+    ///  72 pt footer) mark the text rows and graphics at the top / bottom edge that repeat in place
+    ///  on every page. Returns the number of fields and text lines filled, or -1.
+    /// </summary>
+    public int TemplateFillPdf(string? dataJson = null, string? optionsJson = null)
+    {
+        ThrowIfDisposed();
+        Native.nexpdf_clear_error();
+        var result = Native.Checked(Native.nexpdf_template_fill_pdf(Handle, dataJson, optionsJson));
+        GC.KeepAlive(this);
+        return result;
+    }
+
+    /// <summary>
+    /// Adds a document time-stamp from a TSA. options: {"tsa_url":"http://…" (required),
+    ///  "hash":"SHA-256"|"SHA-384"|"SHA-512","field":"Timestamp1","reserved":16384,"ltv":true}.
+    ///  With "ltv" the certificates / OCSP / CRLs of every earlier signature and time-stamp go
+    ///  into /DSS first: B-LTA after a B-T signature, or archive renewal of a B-LTA file.
+    /// </summary>
+    public byte[] AddDocumentTimestamp(string? optionsJson = null)
+    {
+        ThrowIfDisposed();
+        Native.nexpdf_clear_error();
+        var result = Native.TakeBytes(Native.nexpdf_add_document_timestamp(Handle, optionsJson));
+        GC.KeepAlive(this);
+        return result;
+    }
+
+    /// <summary>
+    /// Document time-stamp from your own TSA or HSM, in steps that need no state in between:
+    /// 1. nexpdf_prepare_document_timestamp -&gt; PDF with an empty time-stamp (options as above,
+    ///    without tsa_url).
+    /// 2. nexpdf_document_timestamp_request -&gt; DER TimeStampReq (hash NULL = SHA-256), to POST as
+    ///    application/timestamp-query.
+    /// 3. nexpdf_complete_document_timestamp -&gt; time-stamped PDF; token is the DER TimeStampResp or
+    ///    TimeStampToken, which must verify and match the document.
+    /// </summary>
+    public byte[] PrepareDocumentTimestamp(string? optionsJson = null)
+    {
+        ThrowIfDisposed();
+        Native.nexpdf_clear_error();
+        var result = Native.TakeBytes(Native.nexpdf_prepare_document_timestamp(Handle, optionsJson));
+        GC.KeepAlive(this);
+        return result;
+    }
+
+    /// <summary>
+    /// Reply by author to an annotation (or to another reply). Returns the reply's object number
+    ///  (generation 0), or 0.
+    /// </summary>
+    public int ReplyToAnnotation(int pageIndex, uint num, ushort generation, string? author, string? text)
+    {
+        ThrowIfDisposed();
+        Native.nexpdf_clear_error();
+        var result = Native.Checked(Native.nexpdf_reply_to_annotation(Handle, checked((nuint)pageIndex), num, generation, author, text));
+        GC.KeepAlive(this);
+        return result;
+    }
+
+    /// <summary>
+    /// The thread under an annotation, oldest first, replies to replies included:
+    ///  [{"num","gen","in_reply_to":{"num","gen"},"author","date" (ISO 8601),"text","state","state_model"}].
+    ///  state / state_model are null for plain replies. NULL on failure.
+    /// </summary>
+    public string AnnotationRepliesJson(int pageIndex, uint num, ushort generation)
+    {
+        ThrowIfDisposed();
+        Native.nexpdf_clear_error();
+        var result = Native.TakeString(Native.nexpdf_annotation_replies_json(Handle, checked((nuint)pageIndex), num, generation));
+        GC.KeepAlive(this);
+        return result;
+    }
+
+    /// <summary>
+    /// Sets a reviewer's state: "Accepted", "Rejected", "Cancelled", "Completed", "None" (Review)
+    ///  or "Marked", "Unmarked" (Marked), as a hidden state reply. Returns its object number, or 0.
+    /// </summary>
+    public int SetAnnotationState(int pageIndex, uint num, ushort generation, string? author = null, string? state = null)
+    {
+        ThrowIfDisposed();
+        Native.nexpdf_clear_error();
+        var result = Native.Checked(Native.nexpdf_set_annotation_state(Handle, checked((nuint)pageIndex), num, generation, author, state));
+        GC.KeepAlive(this);
+        return result;
+    }
+
+    /// <summary>
+    /// Tables of page_index (or of every page when page_index &lt; 0): ruled tables from the page's
+    ///  lines and rectangles (merged cells as row_span / col_span; missing column lines inferred from
+    ///  the text) and unruled tables from column-aligned words. Returns {"tables":[{"page","bbox",
+    ///  "kind":"ruled"|"unruled","n_rows","n_cols","header_rows","rotation","pages","row_pages",
+    ///  "rows":[[{"text","bbox","row","col","row_span","col_span"}]],"csv","markdown"}]}. Rotated
+    ///  tables report their text direction in "rotation" (degrees); over every page, a table that
+    ///  continues on the next page is merged ("pages", and "row_pages" per row). options_json may be
+    ///  NULL: {"ruled":true,"unruled":true,"min_unruled_lines":2,"merge_pages":true}.
+    /// </summary>
+    public string ExtractTablesJson(int pageIndex, string? optionsJson = null)
+    {
+        ThrowIfDisposed();
+        Native.nexpdf_clear_error();
+        var result = Native.TakeString(Native.nexpdf_extract_tables_json(Handle, pageIndex, optionsJson));
+        GC.KeepAlive(this);
+        return result;
+    }
+
+    /// <summary>
+    /// Label / value pairs from the layout ("Invoice no.: 123", a label above its value, labelled
+    ///  cells) and typed entities (date, amount with currency, iban, email, phone, vat) with
+    ///  normalised values. Returns {"pairs":[{"key","name","value","type","normalized","currency"?,
+    ///  "page","key_bbox","value_bbox","source"}],"entities":[{"type","text","normalized",
+    ///  "currency"?,"page","bbox"}]}. options_json may be NULL: {"pages":[0],"date_order":"dmy"|"mdy"}.
+    /// </summary>
+    public string ExtractKeyValuesJson(string? optionsJson = null)
+    {
+        ThrowIfDisposed();
+        Native.nexpdf_clear_error();
+        var result = Native.TakeString(Native.nexpdf_extract_key_values_json(Handle, optionsJson));
+        GC.KeepAlive(this);
+        return result;
+    }
+
+    /// <summary>
+    /// A prompt for extracting schema_json (JSON Schema, or shorthand like {"total":"number",
+    ///  "date":"date","items":[{"description":"string"}]}) with the language model of your choice:
+    ///  page text in reading order, tables as Markdown and detected key-values. Returns {"system",
+    ///  "prompt","response_schema","pages","truncated","chars"}; send system + prompt to the model.
+    ///  options_json may be NULL: {"max_chars":60000,"pages":[...],"tables":true,"key_values":true,
+    ///  "instructions":"..."}. The engine makes no network calls.
+    /// </summary>
+    public string ExtractionPromptJson(string? schemaJson, string? optionsJson = null)
+    {
+        ThrowIfDisposed();
+        Native.nexpdf_clear_error();
+        var result = Native.TakeString(Native.nexpdf_extraction_prompt_json(Handle, schemaJson, optionsJson));
+        GC.KeepAlive(this);
+        return result;
+    }
+
+    /// <summary>
+    /// Validates and coerces a model's answer (JSON, fenced JSON or JSON in prose) against
+    ///  schema_json: types, required fields, enums, number and date normalisation. With doc (may be
+    ///  NULL) each value is grounded on the pages. Returns {"valid","value","errors":[{"path",
+    ///  "message"}],"warnings":[...],"fields":[{"path","value","found","page"?,"bbox"?,
+    ///  "match":"exact"|"normalized"}]}.
+    /// </summary>
+    public string ExtractionValidateJson(string? schemaJson, string? answerJson)
+    {
+        ThrowIfDisposed();
+        Native.nexpdf_clear_error();
+        var result = Native.TakeString(Native.nexpdf_extraction_validate_json(Handle, schemaJson, answerJson));
+        GC.KeepAlive(this);
+        return result;
+    }
+
+    /// <summary>
+    /// Classifies the document into one of labels_json (["invoice","contract"] or
+    ///  [{"label","keywords":[...],"description"}]; known labels have built-in keywords). Returns
+    ///  {"label"|null,"scores":[{"label","score","confidence","matched"}],"system","prompt",
+    ///  "response_schema"}, the prompt being for LLM classification.
+    /// </summary>
+    public string ClassifyDocumentJson(string? labelsJson)
+    {
+        ThrowIfDisposed();
+        Native.nexpdf_clear_error();
+        var result = Native.TakeString(Native.nexpdf_classify_document_json(Handle, labelsJson));
+        GC.KeepAlive(this);
+        return result;
+    }
+
+    /// <summary>
+    /// {"has_xfa","dynamic","field_count","acroform_field_count","data_value_count","packets":[…]}
+    /// </summary>
+    public string XfaInfoJson()
+    {
+        ThrowIfDisposed();
+        Native.nexpdf_clear_error();
+        var result = Native.TakeString(Native.nexpdf_xfa_info_json(Handle));
+        GC.KeepAlive(this);
+        return result;
+    }
+
+    /// <summary>
+    /// format "xml" (default when NULL: the data document, &lt;form1&gt;…&lt;/form1&gt;) or "json" (flat
+    ///  {"path":"value"}). NULL when the document has no XFA.
+    /// </summary>
+    public string XfaExportData(string? format = null)
+    {
+        ThrowIfDisposed();
+        Native.nexpdf_clear_error();
+        var result = Native.TakeString(Native.nexpdf_xfa_export_data(Handle, format));
+        GC.KeepAlive(this);
+        return result;
+    }
+
+    /// <summary>
+    /// XML replaces the data; JSON (flat paths or nested objects) sets the given values, creating
+    ///  repeated groups. Static forms get their AcroForm fields updated too. Values imported, or -1.
+    /// </summary>
+    public int XfaImportData(string? data, string? format = null)
+    {
+        ThrowIfDisposed();
+        Native.nexpdf_clear_error();
+        var result = Native.Checked(Native.nexpdf_xfa_import_data(Handle, data, format));
+        GC.KeepAlive(this);
+        return result;
+    }
+
+    /// <summary>
+    /// Converts to a plain AcroForm PDF and removes XFA; dynamic forms are laid out from the
+    ///  template into new pages. Number of AcroForm fields, or -1.
+    /// </summary>
+    public int XfaToAcroform()
+    {
+        ThrowIfDisposed();
+        Native.nexpdf_clear_error();
+        var result = Native.Checked(Native.nexpdf_xfa_to_acroform(Handle));
+        GC.KeepAlive(this);
+        return result;
+    }
+
+    /// <summary>
+    /// Converts and flattens: a plain PDF with the values drawn. Flattened widgets, or -1.
+    /// </summary>
+    public int XfaFlatten()
+    {
+        ThrowIfDisposed();
+        Native.nexpdf_clear_error();
+        var result = Native.Checked(Native.nexpdf_xfa_flatten(Handle));
+        GC.KeepAlive(this);
+        return result;
+    }
+
+    /// <summary>
+    /// Removes XFA, keeping the AcroForm fields and pages: 1 removed, 0 no XFA, -1 error.
+    /// </summary>
+    public int XfaRemove()
+    {
+        ThrowIfDisposed();
+        Native.nexpdf_clear_error();
+        var result = Native.Checked(Native.nexpdf_xfa_remove(Handle));
+        GC.KeepAlive(this);
+        return result;
+    }
+
+    /// <summary>
+    /// Converts to AcroForm with options_json {"scripts":true,"flatten":false} (NULL: defaults).
+    ///  Returns {"flattened","fields","pages","warnings":[…],"validation_errors":[{"som","test",
+    ///  "severity","message"}]}, NULL on error.
+    /// </summary>
+    public string XfaToAcroformJson(string? optionsJson = null)
+    {
+        ThrowIfDisposed();
+        Native.nexpdf_clear_error();
+        var result = Native.TakeString(Native.nexpdf_xfa_to_acroform_json(Handle, optionsJson));
+        GC.KeepAlive(this);
+        return result;
+    }
+
+    /// <summary>
+    /// Runs initialize/calculate/validate and stores calculated values in the data. Returns
+    ///  {"data_changed","warnings":[…],"validation_errors":[…]}, NULL on error.
+    /// </summary>
+    public string XfaRunScriptsJson()
+    {
+        ThrowIfDisposed();
+        Native.nexpdf_clear_error();
+        var result = Native.TakeString(Native.nexpdf_xfa_run_scripts_json(Handle));
+        GC.KeepAlive(this);
+        return result;
+    }
+
+    /// <summary>
+    /// Word-level text comparison of a (old) and b (new) (module: viewer). options_json may be NULL:
+    ///  {"ignore_case":false,"ignore_punctuation":false,"detect_moves":true,"min_move_words":3,
+    ///   "align":"document"|"index","page_map":[[old_page,new_page],…]}. Returns
+    ///  {"pages_old","pages_new","summary":{"words_old","words_new","words_equal","inserted","deleted",
+    ///   "replaced","moved","words_inserted","words_deleted","words_moved","similarity","truncated"},
+    ///   "changes":[{"type":"inserted"|"deleted"|"replaced"|"moved","old_text","new_text","old_page",
+    ///   "new_page","old_rects":[{"page","rect":[llx,lly,urx,ury]}],"new_rects":[…]}]}.
+    /// </summary>
+    public string CompareTextJson(NexPdfDocument b, string? optionsJson = null)
+    {
+        ThrowIfDisposed();
+        Native.nexpdf_clear_error();
+        var result = Native.TakeString(Native.nexpdf_compare_text_json(Handle, b.Handle, optionsJson));
+        GC.KeepAlive(this);
+        GC.KeepAlive(b);
+        return result;
+    }
+
+    /// <summary>
+    /// The comparison as a new PDF with highlight annotations (module: viewer): deleted words red on
+    ///  the old pages, inserted green on the new pages, moved blue. Options: those above plus
+    ///  "output":"both" (old pages then new pages, default)|"old"|"new"|"side_by_side" (one wide page
+    ///  per page pair, marks burnt in), "author", "deleted_color"/"inserted_color"/"moved_color"
+    ///  ("#RRGGBB"). Open the result with nexpdf_open_bytes.
+    /// </summary>
+    public byte[] CompareAnnotate(NexPdfDocument b, string? optionsJson = null)
+    {
+        ThrowIfDisposed();
+        Native.nexpdf_clear_error();
+        var result = Native.TakeBytes(Native.nexpdf_compare_annotate(Handle, b.Handle, optionsJson));
+        GC.KeepAlive(this);
+        GC.KeepAlive(b);
+        return result;
+    }
+
+    /// <summary>
+    /// Renders page_index (every page when &lt; 0) and reads its barcodes (module: conversion).
+    ///  options_json may be NULL: {"formats":["qr_code","data_matrix","aztec","pdf_417","code_128",
+    ///  "code_39","code_93","ean_13","ean_8","upc_a","upc_e","itf","codabar",…],"dpi":200,
+    ///  "try_harder":true,"pure_barcode":false,"multiple":true,"tile_scan":true}. Returns
+    ///  [{"format","text","bytes_base64","page","rect":[llx,lly,urx,ury],"points":[[x,y],…]}] in PDF
+    ///  points; bytes_base64 is the raw payload of 2D codes, null for linear codes.
+    /// </summary>
+    public string ReadBarcodesJson(int pageIndex, string? optionsJson = null)
+    {
+        ThrowIfDisposed();
+        Native.nexpdf_clear_error();
+        var result = Native.TakeString(Native.nexpdf_read_barcodes_json(Handle, pageIndex, optionsJson));
+        GC.KeepAlive(this);
+        return result;
+    }
+
+    /// <summary>
+    /// Draws text as a vector barcode (white background, quiet zone) into the rectangle in PDF points
+    ///  (module: editor). format: "qr_code", "data_matrix", "aztec", "pdf_417", "code_128",
+    ///  "code_39", "code_93", "ean_13" (12 digits + computed check digit, or 13), "ean_8", "upc_a",
+    ///  "upc_e", "itf", "codabar", "telepen". EAN / UPC get their digits printed under the bars.
+    /// </summary>
+    public int AddBarcode(int pageIndex, double llx, double lly, double urx, double ury, string? format, string? text)
+    {
+        ThrowIfDisposed();
+        Native.nexpdf_clear_error();
+        var result = Native.Checked(Native.nexpdf_add_barcode(Handle, checked((nuint)pageIndex), llx, lly, urx, ury, format, text));
+        GC.KeepAlive(this);
+        return result;
+    }
+
+    /// <summary>
+    /// Changes (from any client) with a Lamport clock above since_version:
+    ///  {"format":"nexpdf-sync/1","client","clock","changes":[{"id","type","version":{"lamport","client"},"deleted","hash","data"}]}.
+    /// </summary>
+    public string SyncExportJson(ulong sinceVersion)
+    {
+        ThrowIfDisposed();
+        Native.nexpdf_clear_error();
+        var result = Native.TakeString(Native.nexpdf_sync_export_json(Handle, sinceVersion));
+        GC.KeepAlive(this);
+        return result;
+    }
+
+    /// <summary>
+    /// Only the changes made under this document's client id above since_version (what a client
+    ///  pushes); pass the returned "clock" as since_version next time.
+    /// </summary>
+    public string SyncExportLocalJson(ulong sinceVersion)
+    {
+        ThrowIfDisposed();
+        Native.nexpdf_clear_error();
+        var result = Native.TakeString(Native.nexpdf_sync_export_local_json(Handle, sinceVersion));
+        GC.KeepAlive(this);
+        return result;
+    }
+
+    /// <summary>
+    /// Applies remote changes, last writer wins per record (higher Lamport clock, then higher
+    ///  client id). Returns {"ok","clock","applied":[ids],"ignored":[ids],"conflicts":[{"id","winner","local","remote"}],"errors":[{"id","error"}]}.
+    /// </summary>
+    public string SyncApplyJson(string? changesJson)
+    {
+        ThrowIfDisposed();
+        Native.nexpdf_clear_error();
+        var result = Native.TakeString(Native.nexpdf_sync_apply_json(Handle, changesJson));
+        GC.KeepAlive(this);
+        return result;
+    }
+
+    /// <summary>
+    /// Every record with its version, base records and tombstones included.
+    /// </summary>
+    public string SyncSnapshotJson()
+    {
+        ThrowIfDisposed();
+        Native.nexpdf_clear_error();
+        var result = Native.TakeString(Native.nexpdf_sync_snapshot_json(Handle));
+        GC.KeepAlive(this);
+        return result;
+    }
+
+    /// <summary>
+    /// Client id ([A-Za-z0-9-_.:@], 1-64) this copy versions its changes under. Returns 1 on success.
+    /// </summary>
+    public int SyncSetClientId(string? clientId)
+    {
+        ThrowIfDisposed();
+        Native.nexpdf_clear_error();
+        var result = Native.Checked(Native.nexpdf_sync_set_client_id(Handle, clientId));
+        GC.KeepAlive(this);
+        return result;
+    }
+
+    /// <summary>
+    /// Rule-based PDF/A validation (ISO 19005-1 to -4). level: "1a" "1b" "2a" "2b" "2u" "3a" "3b"
+    ///  "3u" "4" "4e" "4f" (also "PDF/A-2b"); NULL or "" uses the level the document declares, else 2b.
+    ///  Returns {"compliant":bool,"level":"PDF/A-2b","failures":[{"clause":"6.2.11.4.1","message",
+    ///  "page":1|null,"object":"12 0 R"|null}]}, NULL on failure. Free with nexpdf_free_string.
+    /// </summary>
+    public string ValidatePdfaJson(string? level = null)
+    {
+        ThrowIfDisposed();
+        Native.nexpdf_clear_error();
+        var result = Native.TakeString(Native.nexpdf_validate_pdfa_json(Handle, level));
+        GC.KeepAlive(this);
+        return result;
+    }
+
+    /// <summary>
+    /// PDF/UA validation (ISO 14289): the part the document declares (2 selects PDF/UA-2), else
+    ///  PDF/UA-1. Same JSON as nexpdf_validate_pdfa_json with "level" "PDF/UA-1" or "PDF/UA-2".
+    /// </summary>
+    public string ValidatePdfuaJson()
+    {
+        ThrowIfDisposed();
+        Native.nexpdf_clear_error();
+        var result = Native.TakeString(Native.nexpdf_validate_pdfua_json(Handle));
+        GC.KeepAlive(this);
+        return result;
+    }
+
+    /// <summary>
+    /// Converts to a PDF/A level (as above; NULL or "" is 2b). Level A tags the document first.
+    ///  1 when the result validates against the level; 0 otherwise, and nexpdf_last_error() lists
+    ///  the clauses still failed (the fixes that could be made are kept).
+    /// </summary>
+    public int ConvertPdfaLevel(string? level = null)
+    {
+        ThrowIfDisposed();
+        Native.nexpdf_clear_error();
+        var result = Native.Checked(Native.nexpdf_convert_pdfa_level(Handle, level));
+        GC.KeepAlive(this);
+        return result;
+    }
+
+    /// <summary>
+    /// The words of page_index with exact boxes from the fonts' glyph widths and the text state:
+    ///  {"page","words":[{"text","bbox":[llx,lly,urx,ury],"quad":[x0,y0,x1,y1,x2,y2,x3,y3],"font",
+    ///  "size","angle","line"}]}; quad runs baseline start, baseline end, top end, top start, so it
+    ///  follows rotated text. options_json may be NULL; {"glyphs":true} adds "glyphs":[{"text",
+    ///  "bbox","quad","code"}]. NULL on failure. Free with nexpdf_free_string.
+    /// </summary>
+    public string PageWordsJson(int pageIndex, string? optionsJson = null)
+    {
+        ThrowIfDisposed();
+        Native.nexpdf_clear_error();
+        var result = Native.TakeString(Native.nexpdf_page_words_json(Handle, checked((nuint)pageIndex), optionsJson));
+        GC.KeepAlive(this);
+        return result;
+    }
+
+    /// <summary>
+    /// Draws text as a vector barcode like nexpdf_add_barcode (module: editor), with options_json
+    ///  (may be NULL): {"human_readable":"auto"|"always"|"never","quiet_zone":10,"background":true,
+    ///  "color":"#000000"}. "auto" prints the digits under EAN-13, EAN-8, UPC-A and UPC-E in the
+    ///  standard layout; "always" also prints the text under other linear codes. Returns 1 on success.
+    /// </summary>
+    public int AddBarcodeEx(int pageIndex, double llx, double lly, double urx, double ury, string? format, string? text, string? optionsJson = null)
+    {
+        ThrowIfDisposed();
+        Native.nexpdf_clear_error();
+        var result = Native.Checked(Native.nexpdf_add_barcode_ex(Handle, checked((nuint)pageIndex), llx, lly, urx, ury, format, text, optionsJson));
+        GC.KeepAlive(this);
+        return result;
+    }
+
+    /// <summary>
+    /// Converts to a PDF/A level ("1a" ... "4f"; NULL or "" is 2b) and returns the report:
+    ///  {"level","compliant","fixed":[...],"substitutions":[{"original","substitute","exact",
+    ///  "widths_adjusted"}],"remaining":[{"clause","message","page","object"}]}. flatten_dpi: the
+    ///  resolution PDF/A-1 transparency is flattened at (&lt;= 0 selects 300); substitute_fonts 0
+    ///  leaves non-embedded non-standard fonts alone. NULL on failure. Free with nexpdf_free_string.
+    /// </summary>
+    public string ConvertPdfaJson(string? level, double flattenDpi, int substituteFonts)
+    {
+        ThrowIfDisposed();
+        Native.nexpdf_clear_error();
+        var result = Native.TakeString(Native.nexpdf_convert_pdfa_json(Handle, level, flattenDpi, substituteFonts));
+        GC.KeepAlive(this);
+        return result;
+    }
+
+    /// <summary>
+    /// Converts to PDF/UA-1 or PDF/UA-2 (part 1 or 2): tags an untagged document, embeds fonts and,
+    ///  for part 2, uses the PDF 2.0 structure namespace, structure destinations and the annotation
+    ///  rules. lang (NULL or "" is "en-US") applies when the document has no language. Returns
+    ///  {"profile","compliant","fixed":[...],"warnings":[...],"substitutions":[...],"remaining":[...]},
+    ///  NULL on failure. Free with nexpdf_free_string.
+    /// </summary>
+    public string ConvertPdfuaJson(int part, string? lang = null)
+    {
+        ThrowIfDisposed();
+        Native.nexpdf_clear_error();
+        var result = Native.TakeString(Native.nexpdf_convert_pdfua_json(Handle, part, lang));
+        GC.KeepAlive(this);
+        return result;
+    }
+
+    /// <summary>
+    /// Validates against PDF/UA-1 or PDF/UA-2 (part 1 or 2) whatever the document declares. Same
+    ///  JSON as nexpdf_validate_pdfua_json. NULL on failure. Free with nexpdf_free_string.
+    /// </summary>
+    public string ValidatePdfuaPartJson(int part)
+    {
+        ThrowIfDisposed();
+        Native.nexpdf_clear_error();
+        var result = Native.TakeString(Native.nexpdf_validate_pdfua_part_json(Handle, part));
+        GC.KeepAlive(this);
+        return result;
+    }
+
+    /// <summary>
+    /// Shows a picture (a drawn, typed or scanned signature) in the signature field `name`, without
+    ///  signing it digitally: rgba holds width x height RGBA pixels (transparent pixels stay
+    ///  transparent), scaled to fit every widget of the field and centred. A later digital signature
+    ///  into the field replaces it. nexpdf_form_fields_json reports it as "has_appearance". Returns
+    ///  1, 0 on error (module: forms).
+    /// </summary>
+    public int SetSignatureAppearance(string? name, byte[] rgba, uint width, uint height)
+    {
+        ThrowIfDisposed();
+        Native.nexpdf_clear_error();
+        var result = Native.Checked(Native.nexpdf_set_signature_appearance(Handle, name, rgba, (nuint)rgba.Length, width, height));
+        GC.KeepAlive(this);
+        return result;
     }
 }
 
@@ -1187,7 +2052,8 @@ public static partial class NexPdfSdk
     public static string LicenseStatusJson()
     {
         Native.nexpdf_clear_error();
-        return Native.TakeString(Native.nexpdf_license_status_json());
+        var result = Native.TakeString(Native.nexpdf_license_status_json());
+        return result;
     }
 
     /// <summary>
@@ -1199,16 +2065,18 @@ public static partial class NexPdfSdk
     public static string Invoke(string? requestJson = null)
     {
         Native.nexpdf_clear_error();
-        return Native.TakeString(Native.nexpdf_invoke(requestJson));
+        var result = Native.TakeString(Native.nexpdf_invoke(requestJson));
+        return result;
     }
 
     /// <summary>
     /// `nexpdf_from_html`
     /// </summary>
-    public static NexPdfDocument FromHtml(string? html = null)
+    public static NexPdfDocument FromHtml(string? html)
     {
         Native.nexpdf_clear_error();
-        return NexPdfDocument.Adopt(Native.nexpdf_from_html(html));
+        var result = NexPdfDocument.Adopt(Native.nexpdf_from_html(html));
+        return result;
     }
 
     /// <summary>
@@ -1218,7 +2086,8 @@ public static partial class NexPdfSdk
     public static int RegisterStandardFont(byte[] data)
     {
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_register_standard_font(data, (nuint)data.Length));
+        var result = Native.Checked(Native.nexpdf_register_standard_font(data, (nuint)data.Length));
+        return result;
     }
 
     /// <summary>
@@ -1227,7 +2096,8 @@ public static partial class NexPdfSdk
     public static int HasBundledFonts()
     {
         Native.nexpdf_clear_error();
-        return Native.Checked(Native.nexpdf_has_bundled_fonts());
+        var result = Native.Checked(Native.nexpdf_has_bundled_fonts());
+        return result;
     }
 
     /// <summary>
@@ -1236,7 +2106,8 @@ public static partial class NexPdfSdk
     public static NexPdfDocument OpenOffice(byte[] data)
     {
         Native.nexpdf_clear_error();
-        return NexPdfDocument.Adopt(Native.nexpdf_open_office(data, (nuint)data.Length));
+        var result = NexPdfDocument.Adopt(Native.nexpdf_open_office(data, (nuint)data.Length));
+        return result;
     }
 
     /// <summary>
@@ -1245,7 +2116,8 @@ public static partial class NexPdfSdk
     public static NexPdfDocument OpenEbook(byte[] data)
     {
         Native.nexpdf_clear_error();
-        return NexPdfDocument.Adopt(Native.nexpdf_open_ebook(data, (nuint)data.Length));
+        var result = NexPdfDocument.Adopt(Native.nexpdf_open_ebook(data, (nuint)data.Length));
+        return result;
     }
 
     /// <summary>
@@ -1255,7 +2127,8 @@ public static partial class NexPdfSdk
     public static NexPdfDocument OpenImage(byte[] data)
     {
         Native.nexpdf_clear_error();
-        return NexPdfDocument.Adopt(Native.nexpdf_open_image(data, (nuint)data.Length));
+        var result = NexPdfDocument.Adopt(Native.nexpdf_open_image(data, (nuint)data.Length));
+        return result;
     }
 
     /// <summary>
@@ -1264,18 +2137,32 @@ public static partial class NexPdfSdk
     public static string VerifySignaturesJson(byte[] data)
     {
         Native.nexpdf_clear_error();
-        return Native.TakeString(Native.nexpdf_verify_signatures_json(data, (nuint)data.Length));
+        var result = Native.TakeString(Native.nexpdf_verify_signatures_json(data, (nuint)data.Length));
+        return result;
     }
 
     /// <summary>
-    /// Production signatures. options_json: {"name","reason","location","contact","field","tsa_url",
-    /// "ltv":true,"appearance":{"page":0,"rect":[llx,lly,urx,ury],"ink":"x,y;x,y|...","text":"..."}}.
+    /// Production signatures. options_json: {"name","reason","location","contact","field","use_empty_field":false,"tsa_url",
+    /// "ltv":true,"reserved":&lt;bytes for the signature&gt;,"appearance":{"page":0,"rect":[llx,lly,urx,ury],"ink":"x,y;x,y|...","text":"..."}}.
+    /// "field": fully qualified name; an existing unsigned signature field of that name is signed in place
+    /// (already signed, or not a signature field: error), another name creates that field. Without "field"
+    /// a new "Signature&lt;n&gt;" field is added, unless "use_empty_field":true, which signs the first unsigned
+    /// signature field (a new field when there is none). A signature put into an existing field uses its
+    /// widget's page and rect, and gets the appearance (default text, or "appearance" ink/text) when the
+    /// widget is visible. In a new field it is visible only with "appearance" (page, rect in PDF points;
+    /// "text" lines may use {name} {date} {reason} {location}; "ink" strokes in 0..1, y down).
     /// p12 NULL = new self-signed certificate. Wrong password: empty result, last error "incorrect password".
+    /// "policy": "icp-brasil-ad-rb" or "icp-brasil-ad-rt" (ICP-Brasil, DOC-ICP-15.03), or "icp-brasil" (AD-RB
+    /// for level B-B, AD-RT for B-T and above): adds the signature-policy-identifier attribute and
+    /// /Filter /PBAD_PAdES /SubFilter /PBAD.PAdES. AD-RT needs a time-stamp from an ICP-Brasil ACT.
+    /// The verify functions report "policy": null or {"oid","name","hash_ok","icp_brasil","problems":[...]};
+    /// ICP-Brasil signatures are checked against the bundled AC Raiz v5, v10, v11 and v12.
     /// </summary>
     public static string Pkcs12InfoJson(byte[] data, string? password = null)
     {
         Native.nexpdf_clear_error();
-        return Native.TakeString(Native.nexpdf_pkcs12_info_json(data, (nuint)data.Length, password));
+        var result = Native.TakeString(Native.nexpdf_pkcs12_info_json(data, (nuint)data.Length, password));
+        return result;
     }
 
     /// <summary>
@@ -1284,7 +2171,8 @@ public static partial class NexPdfSdk
     public static byte[] AddLtv(byte[] data)
     {
         Native.nexpdf_clear_error();
-        return Native.TakeBytes(Native.nexpdf_add_ltv(data, (nuint)data.Length));
+        var result = Native.TakeBytes(Native.nexpdf_add_ltv(data, (nuint)data.Length));
+        return result;
     }
 
     /// <summary>
@@ -1293,7 +2181,18 @@ public static partial class NexPdfSdk
     public static byte[] ExternalSignatureData(byte[] prepared, byte[] cert)
     {
         Native.nexpdf_clear_error();
-        return Native.TakeBytes(Native.nexpdf_external_signature_data(prepared, (nuint)prepared.Length, cert, (nuint)cert.Length));
+        var result = Native.TakeBytes(Native.nexpdf_external_signature_data(prepared, (nuint)prepared.Length, cert, (nuint)cert.Length));
+        return result;
+    }
+
+    /// <summary>
+    /// `nexpdf_external_signature_data_with_options`
+    /// </summary>
+    public static byte[] ExternalSignatureDataWithOptions(byte[] prepared, byte[] cert, string? optionsJson = null)
+    {
+        Native.nexpdf_clear_error();
+        var result = Native.TakeBytes(Native.nexpdf_external_signature_data_with_options(prepared, (nuint)prepared.Length, cert, (nuint)cert.Length, optionsJson));
+        return result;
     }
 
     /// <summary>
@@ -1302,7 +2201,8 @@ public static partial class NexPdfSdk
     public static byte[] CompleteExternalSignature(byte[] prepared, byte[] cert, byte[] signature, int algorithm, string? optionsJson = null)
     {
         Native.nexpdf_clear_error();
-        return Native.TakeBytes(Native.nexpdf_complete_external_signature(prepared, (nuint)prepared.Length, cert, (nuint)cert.Length, signature, (nuint)signature.Length, algorithm, optionsJson));
+        var result = Native.TakeBytes(Native.nexpdf_complete_external_signature(prepared, (nuint)prepared.Length, cert, (nuint)cert.Length, signature, (nuint)signature.Length, algorithm, optionsJson));
+        return result;
     }
 
     /// <summary>
@@ -1311,7 +2211,8 @@ public static partial class NexPdfSdk
     public static string VerifySignaturesWithRootsJson(byte[] data, string? rootsPem = null)
     {
         Native.nexpdf_clear_error();
-        return Native.TakeString(Native.nexpdf_verify_signatures_with_roots_json(data, (nuint)data.Length, rootsPem));
+        var result = Native.TakeString(Native.nexpdf_verify_signatures_with_roots_json(data, (nuint)data.Length, rootsPem));
+        return result;
     }
 
     /// <summary>
@@ -1321,6 +2222,307 @@ public static partial class NexPdfSdk
     public static NexPdfDocument OpenBytesWithPassword(byte[] data, string? password = null)
     {
         Native.nexpdf_clear_error();
-        return NexPdfDocument.Adopt(Native.nexpdf_open_bytes_with_password(data, (nuint)data.Length, password));
+        var result = NexPdfDocument.Adopt(Native.nexpdf_open_bytes_with_password(data, (nuint)data.Length, password));
+        return result;
+    }
+
+    /// <summary>
+    /// Fills a Word template and converts it to PDF. NULL on failure.
+    /// </summary>
+    public static NexPdfDocument TemplateDocxToPdf(byte[] templateBytes, string? dataJson = null, string? optionsJson = null)
+    {
+        Native.nexpdf_clear_error();
+        var result = NexPdfDocument.Adopt(Native.nexpdf_template_docx_to_pdf(templateBytes, (nuint)templateBytes.Length, dataJson, optionsJson));
+        return result;
+    }
+
+    /// <summary>
+    /// Fills a Word template; returns the new .docx (empty on failure). Free with nexpdf_free_bytes.
+    /// </summary>
+    public static byte[] TemplateDocxFill(byte[] templateBytes, string? dataJson = null)
+    {
+        Native.nexpdf_clear_error();
+        var result = Native.TakeBytes(Native.nexpdf_template_docx_fill(templateBytes, (nuint)templateBytes.Length, dataJson));
+        return result;
+    }
+
+    /// <summary>
+    /// Fills an HTML template (values HTML-escaped, {{{raw}}} not) and converts it to PDF. NULL on failure.
+    /// </summary>
+    public static NexPdfDocument TemplateHtmlToPdf(string? htmlUtf8, string? dataJson = null, string? optionsJson = null)
+    {
+        Native.nexpdf_clear_error();
+        var result = NexPdfDocument.Adopt(Native.nexpdf_template_html_to_pdf(htmlUtf8, dataJson, optionsJson));
+        return result;
+    }
+
+    /// <summary>
+    /// nexpdf_add_document_timestamp for the bytes of a PDF file (e.g. straight from nexpdf_sign_pkcs12).
+    /// </summary>
+    public static byte[] AddDocumentTimestampBytes(byte[] data, string? optionsJson = null)
+    {
+        Native.nexpdf_clear_error();
+        var result = Native.TakeBytes(Native.nexpdf_add_document_timestamp_bytes(data, (nuint)data.Length, optionsJson));
+        return result;
+    }
+
+    /// <summary>
+    /// `nexpdf_document_timestamp_request`
+    /// </summary>
+    public static byte[] DocumentTimestampRequest(byte[] prepared, string? hash = null)
+    {
+        Native.nexpdf_clear_error();
+        var result = Native.TakeBytes(Native.nexpdf_document_timestamp_request(prepared, (nuint)prepared.Length, hash));
+        return result;
+    }
+
+    /// <summary>
+    /// `nexpdf_complete_document_timestamp`
+    /// </summary>
+    public static byte[] CompleteDocumentTimestamp(byte[] prepared, byte[] token)
+    {
+        Native.nexpdf_clear_error();
+        var result = Native.TakeBytes(Native.nexpdf_complete_document_timestamp(prepared, (nuint)prepared.Length, token, (nuint)token.Length));
+        return result;
+    }
+
+    /// <summary>
+    /// Registers a TrueType/OpenType font (or .ttc) used for text the bundled fonts cannot show
+    ///  (CJK, Arabic, …) when XFA forms are laid out; the data is copied. 1, or -1.
+    /// </summary>
+    public static int RegisterFallbackFont(byte[] data)
+    {
+        Native.nexpdf_clear_error();
+        var result = Native.Checked(Native.nexpdf_register_fallback_font(data, (nuint)data.Length));
+        return result;
+    }
+
+    /// <summary>
+    /// Same for a PNG or JPEG image (module: conversion); rect and points in pixels (origin top-left),
+    ///  page null.
+    /// </summary>
+    public static string ReadBarcodesImageJson(byte[] data, string? optionsJson = null)
+    {
+        Native.nexpdf_clear_error();
+        var result = Native.TakeString(Native.nexpdf_read_barcodes_image_json(data, (nuint)data.Length, optionsJson));
+        return result;
+    }
+
+    /// <summary>
+    /// Loads an ONNX model and registers it. `options_json`: {"kind":"detection"|"recognition"|"classification",
+    ///  "languages":"ar+fa+ur","name":"arabic","input_height":48,"max_side":1536}. A recognition
+    ///  model needs its character dictionary (UTF-8, one symbol per line); a detection model takes
+    ///  NULL, and so does a text-direction classifier (0°/180°). A model of the same kind and name replaces the earlier one. 1, or 0 (last error).
+    /// </summary>
+    public static int OcrLoadModel(string? optionsJson, byte[] model, string? dictionary = null)
+    {
+        Native.nexpdf_clear_error();
+        var result = Native.Checked(Native.nexpdf_ocr_load_model(optionsJson, model, (nuint)model.Length, dictionary));
+        return result;
+    }
+
+    /// <summary>
+    /// [{"kind","name","languages":["ar",...],"symbols","size"}]
+    /// </summary>
+    public static string OcrModelsJson()
+    {
+        Native.nexpdf_clear_error();
+        var result = Native.TakeString(Native.nexpdf_ocr_models_json());
+        return result;
+    }
+
+    /// <summary>
+    /// Unloads the models of any of `languages` ("ar+fa"); NULL or "" unloads all. Count removed.
+    /// </summary>
+    public static int OcrUnloadModels(string? languages = null)
+    {
+        Native.nexpdf_clear_error();
+        var result = Native.Checked(Native.nexpdf_ocr_unload_models(languages));
+        return result;
+    }
+
+    /// <summary>
+    /// DER TimeStampReq over the value of the last signature (hash NULL = SHA-256). The signature
+    ///  must cover the whole file. Free with nexpdf_free_bytes.
+    /// </summary>
+    public static byte[] SignatureTimestampRequest(byte[] data, string? hash = null)
+    {
+        Native.nexpdf_clear_error();
+        var result = Native.TakeBytes(Native.nexpdf_signature_timestamp_request(data, (nuint)data.Length, hash));
+        return result;
+    }
+
+    /// <summary>
+    /// Stores a DER TimeStampResp or TimeStampToken in the last signature (signed bytes unchanged).
+    ///  The token must verify and be issued for that signature. Returns the PDF.
+    /// </summary>
+    public static byte[] AddSignatureTimestamp(byte[] data, byte[] token)
+    {
+        Native.nexpdf_clear_error();
+        var result = Native.TakeBytes(Native.nexpdf_add_signature_timestamp(data, (nuint)data.Length, token, (nuint)token.Length));
+        return result;
+    }
+
+    /// <summary>
+    /// HTTP requests nexpdf_add_ltv still needs: [{"method":"POST","url","content_type","body":"&lt;base64&gt;"}]
+    ///  given responses_json (NULL at first): the same objects plus "response":"&lt;base64&gt;" or, for a
+    ///  request that failed, "error":"HTTP 404". [] when nothing is missing.
+    /// </summary>
+    public static string LtvRequestsJson(byte[] data, string? responsesJson = null)
+    {
+        Native.nexpdf_clear_error();
+        var result = Native.TakeString(Native.nexpdf_ltv_requests_json(data, (nuint)data.Length, responsesJson));
+        return result;
+    }
+
+    /// <summary>
+    /// nexpdf_add_ltv with the fetched answers (missing ones count as failed): adds /DSS as an
+    ///  incremental update and returns the PDF.
+    /// </summary>
+    public static byte[] AddLtvWithResponses(byte[] data, string? responsesJson = null)
+    {
+        Native.nexpdf_clear_error();
+        var result = Native.TakeBytes(Native.nexpdf_add_ltv_with_responses(data, (nuint)data.Length, responsesJson));
+        return result;
+    }
+
+    /// <summary>
+    /// nexpdf_template_docx_fill with options_json (NULL = defaults): "strict" (a missing field
+    ///  fails, naming it and where the tag is) and "locale" (en, pt, pt-BR, es, fr, de, it, nl, ...:
+    ///  month/day names and separators of date, number, currency and percent). Returns the filled
+    ///  .docx, empty on failure. Free with nexpdf_free_bytes.
+    /// </summary>
+    public static byte[] TemplateDocxFillWith(byte[] templateBytes, string? dataJson = null, string? optionsJson = null)
+    {
+        Native.nexpdf_clear_error();
+        var result = Native.TakeBytes(Native.nexpdf_template_docx_fill_with(templateBytes, (nuint)templateBytes.Length, dataJson, optionsJson));
+        return result;
+    }
+
+    /// <summary>
+    /// Full PAdES-B-LTA validation: for every document time-stamp, whether the /DSS of the revision
+    ///  it time-stamps holds every certificate and revocation entry (OCSP / CRL) for the chains of
+    ///  the earlier signatures, their signature time-stamp authorities and earlier document
+    ///  time-stamps. trust_roots_pem (nullable): PEM roots that need not be in the /DSS. Returns
+    ///  {"complete":bool,"timestamps":[{"field","time","valid","has_dss","complete","covers":[field],
+    ///  "issues":[{"field","role":"signer"|"signature-timestamp"|"document-timestamp","subject",
+    ///  "kind":"missing-certificate"|"missing-revocation"|"revoked"|"ocsp-bad-signature"|
+    ///  "ocsp-unauthorized-responder"|"ocsp-untrusted-responder"|"ocsp-not-current"|
+    ///  "ocsp-unknown-status"}]}]}. OCSP responses are verified: signature, responder (the issuing
+    ///  CA or a certificate it delegated with id-kp-OCSPSigning), responder chain to the roots,
+    ///  thisUpdate/nextUpdate around the time-stamp that protects the /DSS, and status; a rejected
+    ///  response is reported with its reason plus "missing-revocation" unless other data covers
+    ///  the certificate. NULL on failure. Free with nexpdf_free_string.
+    /// </summary>
+    public static string ValidateLtaJson(byte[] data, string? trustRootsPem = null)
+    {
+        Native.nexpdf_clear_error();
+        var result = Native.TakeString(Native.nexpdf_validate_lta_json(data, (nuint)data.Length, trustRootsPem));
+        return result;
+    }
+
+    /// <summary>
+    /// Registers TrueType font data for PDF/A and PDF/UA font substitution (non-embedded fonts with
+    ///  the same PostScript or family name use it). Returns the PostScript name, or NULL when the
+    ///  data is not a TrueType font with glyf outlines. Free with nexpdf_free_string.
+    /// </summary>
+    public static string RegisterSubstituteFont(byte[] data)
+    {
+        Native.nexpdf_clear_error();
+        var result = Native.TakeString(Native.nexpdf_register_substitute_font(data, (nuint)data.Length));
+        return result;
+    }
+
+    /// <summary>
+    /// Converts an Excel (.xlsx) workbook into a new PDF document; NOW() and TODAY() in formulas
+    ///  without a cached value return the wall-clock time clock_unix_seconds (seconds from
+    ///  1970-01-01 00:00, fractions allowed, no time zone applied). NULL on error (module:
+    ///  conversion).
+    /// </summary>
+    public static NexPdfDocument OpenXlsxWithClock(byte[] data, double clockUnixSeconds)
+    {
+        Native.nexpdf_clear_error();
+        var result = NexPdfDocument.Adopt(Native.nexpdf_open_xlsx_with_clock(data, (nuint)data.Length, clockUnixSeconds));
+        return result;
+    }
+
+    /// <summary>
+    /// Converts a Word (.docx) document into a new PDF document. options_json (NULL or "" =
+    ///  defaults): {"show_comments": false, "show_revisions": false}. show_comments draws the
+    ///  comments in balloons in a markup area at the right of each page (the page content scaled
+    ///  down, as Word prints with markup); comments are always exported as PDF text annotations
+    ///  anchored at the commented text. show_revisions shows tracked changes as markup (coloured
+    ///  underlined insertions, struck deletions, change bars) instead of the final document.
+    ///  NULL on error (module: conversion).
+    /// </summary>
+    public static NexPdfDocument OpenDocxWithOptionsJson(byte[] data, string? optionsJson = null)
+    {
+        Native.nexpdf_clear_error();
+        var result = NexPdfDocument.Adopt(Native.nexpdf_open_docx_with_options_json(data, (nuint)data.Length, optionsJson));
+        return result;
+    }
+
+    /// <summary>
+    /// Sets cells of an Excel (.xlsx) workbook, recalculates every formula and returns the new
+    ///  workbook; empty on failure (module: conversion). Styles, merged cells, charts and every part
+    ///  not edited are kept. edits_json: {"sheet": "Budget", "edits": [{"cell": "C2", "value": 6.5},
+    ///  {"cell": "Summary!B1", "value": "=SUM(Budget!D1:D3)"}, {"cell": "A9", "text": "=as text"},
+    ///  {"cell": "B3", "value": null}], "ranges": [{"start": "A10", "rows": [["Tea", 2, "=B10*3"]]}],
+    ///  "recalculate": true, "clock_unix_seconds": 1767225600, "rand_seed": 7} (or just the edits
+    ///  array). A value is a number, true/false, text (text starting with "=" is a formula) or null
+    ///  (clears the cell); "formula" and "text" say which explicitly. Shared formulas are expanded
+    ///  when one of their cells changes; changing a cell inside an array formula other than its first
+    ///  cell fails. Free with nexpdf_free_bytes.
+    /// </summary>
+    public static byte[] XlsxEdit(byte[] data, string? editsJson = null)
+    {
+        Native.nexpdf_clear_error();
+        var result = Native.TakeBytes(Native.nexpdf_xlsx_edit(data, (nuint)data.Length, editsJson));
+        return result;
+    }
+
+    /// <summary>
+    /// The cells of an Excel (.xlsx) workbook: {"sheets": [{"name": "Budget", "cells": [{"cell":
+    ///  "B2", "row": 2, "col": 1, "type": "number", "value": 3, "formula": "SUM(B1:B1)"}]}]}; type is
+    ///  number, text, bool or error (value is then the error, such as "#DIV/0!"). options_json (NULL
+    ///  = all cells, values cached in the file): {"sheet": "Budget", "range": "A1:D20",
+    ///  "recalculate": false, "clock_unix_seconds": ..., "rand_seed": ...}. NULL on failure (module:
+    ///  conversion). Free with nexpdf_free_string.
+    /// </summary>
+    public static string XlsxCellsJson(byte[] data, string? optionsJson = null)
+    {
+        Native.nexpdf_clear_error();
+        var result = Native.TakeString(Native.nexpdf_xlsx_cells_json(data, (nuint)data.Length, optionsJson));
+        return result;
+    }
+
+    /// <summary>
+    /// Applies text operations to a Word (.docx) document and returns the new document; empty on
+    ///  failure (module: conversion). ops_json is an array run in order: {"op": "replace", "find":
+    ///  "{{client}}", "replace": "ACME", "match_case": true, "required": false} (body, headers,
+    ///  footers and notes, also across runs; the text takes the format where the match starts),
+    ///  {"op": "set_text", "paragraph": 0, "text": "..."}, {"op": "insert", "after": 3 | "before": 3 |
+    ///  "at": "start" | "end", "text": "...", "style": "Heading2"} (without style it copies the
+    ///  neighbouring paragraph's settings), {"op": "delete", "paragraph": 5}. Paragraph indices are
+    ///  those of nexpdf_docx_paragraphs_json, as the previous operations left them; \n in text is a
+    ///  line break, \t a tab. Free with nexpdf_free_bytes.
+    /// </summary>
+    public static byte[] DocxEdit(byte[] data, string? opsJson = null)
+    {
+        Native.nexpdf_clear_error();
+        var result = Native.TakeBytes(Native.nexpdf_docx_edit(data, (nuint)data.Length, opsJson));
+        return result;
+    }
+
+    /// <summary>
+    /// The paragraphs of a Word (.docx) document, table cells included: [{"index": 0, "style":
+    ///  "Title", "text": "...", "in_table": false}]. NULL on failure (module: conversion). Free with
+    ///  nexpdf_free_string.
+    /// </summary>
+    public static string DocxParagraphsJson(byte[] data)
+    {
+        Native.nexpdf_clear_error();
+        var result = Native.TakeString(Native.nexpdf_docx_paragraphs_json(data, (nuint)data.Length));
+        return result;
     }
 }
